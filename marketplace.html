@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCU CampusShare | Student Buy, Sell & Donate Marketplace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        campus: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar hiding for horizontal category pills on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- ==================== 1. STICKY TOP NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                
+                <!-- Brand Logo -->
+                <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-extrabold text-lg tracking-tight text-slate-900 leading-none">QCU <span class="text-blue-600">CampusShare</span></span>
+                        <span class="text-[11px] font-medium text-slate-500 tracking-wide mt-0.5">Student Circular Hub</span>
+                    </div>
+                </a>
+
+                <!-- Desktop & Tablet Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-lg mx-4">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input 
+                            type="text" 
+                            id="searchInputDesktop" 
+                            oninput="handleSearch(this.value)"
+                            placeholder="Search textbooks, calculators, PE uniforms, cables..." 
+                            class="w-full pl-10 pr-4 py-2 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-blue-500 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all shadow-inner"
+                        >
+                        <button id="clearSearchDesktop" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Actions: Saved Filter & Post Item CTA -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <button 
+                        onclick="toggleSavedFilter()" 
+                        id="savedFilterBtn"
+                        title="View Saved Items"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium"
+                    >
+                        <i data-lucide="bookmark" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Saved</span>
+                        <span id="savedCountBadge" class="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-100 text-slate-700">0</span>
+                    </button>
+                    
+                    <button 
+               onclick="openSellerInquiriesModal()" 
+               class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium"
+           >
+              <i data-lucide="messages-square" class="w-4 h-4"></i>
+              <span>My Inquiries</span>
+              </button>
+
+              <button 
+              onclick="openBuyerInquiriesModal()" 
+              class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium"
+           >
+           <i data-lucide="message-circle" class="w-4 h-4"></i>
+           <span>Sent Inquiries</span>
+        </button>
+
+        <!-- Admin Panel Button -->
+        <button
+        id="adminPanelBtn"
+        onclick="openAdminPanel()"
+        class="hidden items-center gap-1.5 p-2.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 transition-colors text-sm font-medium"
+>
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Admin Panel</span>
+        </button>
+
+                    <button 
+                        onclick="openPostModal()" 
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                        <span>Post Item</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="md:hidden pb-3">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="searchInputMobile" 
+                        oninput="handleSearch(this.value)"
+                        placeholder="Search campus items, books, gear..." 
+                        class="w-full pl-10 pr-9 py-2 bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all"
+                    >
+                    <button id="clearSearchMobile" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Filter Bar -->
+        <div class="border-t border-slate-100 bg-slate-50/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="categoryFilterBar" class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar">
+                    <!-- Category buttons injected via JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION & CIRCULAR STATS ==================== -->
+    <section class="bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white relative overflow-hidden">
+        <!-- Decorative Subtle Background Shapes -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-blue-400 blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-emerald-400 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-11 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+                
+                <!-- Left Copy & Listing Type Toggle Tabs -->
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-blue-200 text-xs font-medium mb-4">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Circular Campus Economy • Safe On-Campus Meetups</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        Pass it forward on campus. <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-emerald-300">Buy, Sell, or Donate</span> school gear.
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+                        Connect directly with verified fellow students to find affordable textbooks, lab tools, uniforms, and free study supplies—no shipping fees, just quick meetups around campus.
+                    </p>
+
+                    <!-- Listing Type Toggle Tabs -->
+                    <div class="mt-6 inline-flex p-1.5 rounded-2xl bg-slate-950/50 border border-white/10 backdrop-blur-sm">
+                        <button 
+                            onclick="setTypeFilter('ALL')" 
+                            id="tab-ALL"
+                            class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm cursor-pointer"
+                        >
+                            All Listings
+                        </button>
+                        <button 
+                            onclick="setTypeFilter('SELL')" 
+                            id="tab-SELL"
+                            class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white cursor-pointer"
+                        >
+                            Buy &amp; Sell (₱)
+                        </button>
+                        <button 
+                            onclick="setTypeFilter('DONATE')" 
+                            id="tab-DONATE"
+                            class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            Free / Donate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Quick Circular Economy Stats -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 text-center">
+                        <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+                            <i data-lucide="recycle" class="w-5 h-5"></i>
+                        </div>
+                        <div id="statItemsRehomed" class="text-xl sm:text-2xl font-extrabold text-white">1,428</div>
+                        <div class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Items Rehomed</div>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 text-center">
+                        <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
+                            <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-white">₱312k</div>
+                        <div class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Student ₱ Saved</div>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 text-center">
+                        <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-white">640+</div>
+                        <div class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Active Students</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. MARKETPLACE GRID SECTION ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Active Filter Summary & Sort Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+                <h2 id="gridHeading" class="text-lg sm:text-xl font-bold text-slate-900">Campus Marketplace Feed</h2>
+                <p id="resultsCountText" class="text-xs sm:text-sm text-slate-500 mt-0.5">Showing all available student listings</p>
+            </div>
+
+            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <label for="sortSelect" class="text-xs font-medium text-slate-500">Sort by:</label>
+                <select 
+                    id="sortSelect" 
+                    onchange="handleSort(this.value)"
+                    class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 outline-none focus:border-blue-500 shadow-sm cursor-pointer"
+                >
+                    <option value="newest">Newest Posted</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="free-first">Free / Donations First</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Responsive Product Cards Grid -->
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- Cards rendered dynamically via JS -->
+        </div>
+
+        <!-- Empty State (Shown when filters return 0 results) -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-slate-200/80 shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="package-search" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">No campus items matched your filter</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+                Try clearing your search keywords, switching categories, or posting a request/item for fellow students!
+            </p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <button onclick="resetAllFilters()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors cursor-pointer">
+                    Reset All Filters
+                </button>
+
+               
+
+    <!-- Existing Post Item Button -->
+     <button 
+    onclick="openPostModal()" 
+    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+>
+    <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+    <span>Post Item</span>
+              </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">Q</div>
+                <span class="font-semibold text-slate-700">QCU CampusShare</span>
+                <span>• Student-to-Student Sustainability Initiative</span>
+            </div>
+            <p>Tip: Always meet in well-lit, public campus spots like the Library Lobby or Main Gate.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== 4. '+ POST NEW ITEM' MODAL ==================== -->
+    <div id="postItemModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+            <!-- Modal Header -->
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="package-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Post Campus Listing</h3>
+                        <p class="text-xs text-slate-500">Sell secondhand gear or donate for free</p>
+                    </div>
+                </div>
+                <button onclick="closePostModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="postItemForm" onsubmit="handlePostSubmit(event)" class="p-6 space-y-4">
+                
+                <!-- Listing Type Toggle (Sell vs Donate) -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Listing Type</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="listingType" value="SELL" checked onchange="togglePriceInput()" class="peer sr-only">
+                            <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 transition-all flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold">₱</div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-900">For Sale</div>
+                                    <div class="text-[11px] text-slate-500">Set student price</div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="listingType" value="DONATE" onchange="togglePriceInput()" class="peer sr-only">
+                            <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 transition-all flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-900">Free / Donate</div>
+                                    <div class="text-[11px] text-slate-500">Gift to a peer</div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Item Title -->
+                <div>
+                    <label for="itemTitle" class="block text-xs font-semibold text-slate-700 mb-1.5">Item Title *</label>
+                    <input 
+                        type="text" 
+                        id="itemTitle" 
+                        required 
+                        placeholder="e.g., Casio fx-991EX Scientific Calculator" 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm outline-none transition-all"
+                    >
+                </div>
+
+                <!-- Category & Price Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="itemCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Category *</label>
+                        <select 
+                            id="itemCategory" 
+                            required 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm bg-white outline-none transition-all"
+                        >
+                            <option value="Books & Reviewers">Books &amp; Reviewers</option>
+                            <option value="Electronics & Peripherals">Electronics &amp; Peripherals</option>
+                            <option value="Uniforms & Bags">Uniforms &amp; Bags</option>
+                            <option value="Dorm & Supplies">Dorm &amp; Supplies</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="itemPrice" class="block text-xs font-semibold text-slate-700 mb-1.5">Price (PHP ₱) *</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₱</span>
+                            <input 
+                                type="number" 
+                                id="itemPrice" 
+                                min="1" 
+                                step="1" 
+                                required 
+                                placeholder="250" 
+                                class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm outline-none transition-all disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Condition & Campus Meetup Spot Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="itemCondition" class="block text-xs font-semibold text-slate-700 mb-1.5">Condition *</label>
+                        <select 
+                            id="itemCondition" 
+                            required 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm bg-white outline-none transition-all"
+                        >
+                            <option value="Like New">Like New</option>
+                            <option value="Good">Good</option>
+                            <option value="Used">Used (Functional)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="itemMeetup" class="block text-xs font-semibold text-slate-700 mb-1.5">Campus Meetup Spot *</label>
+                        <select 
+                            id="itemMeetup" 
+                            required 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm bg-white outline-none transition-all"
+                        >
+                            <option value="Main Gate">Main Gate</option>
+                            <option value="Library Lobby">Library Lobby</option>
+                            <option value="Student Lounge">Student Lounge</option>
+                            <option value="Academic Bldg. Ground Floor">Academic Bldg. Ground Floor</option>
+                            <option value="Campus Canteen">Campus Canteen</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Seller Name & Section -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="sellerName" class="block text-xs font-semibold text-slate-700 mb-1.5">Your Name *</label>
+                        <input 
+                            type="text" 
+                            id="sellerName" 
+                            required 
+                            value="Alex Rivera"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 text-sm outline-none"
+                        >
+                    </div>
+                    <div>
+                        <label for="sellerSection" class="block text-xs font-semibold text-slate-700 mb-1.5">Course / Section Badge *</label>
+                        <input 
+                            type="text" 
+                            id="sellerSection" 
+                            required 
+                            value="BSIT 3-A"
+                            placeholder="e.g., BSIT 3-A, BSCS 2-B"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 text-sm outline-none"
+                        >
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label for="itemDescription" class="block text-xs font-semibold text-slate-700 mb-1.5">Description &amp; Notes *</label>
+                    <textarea 
+                        id="itemDescription" 
+                        rows="3" 
+                        required 
+                        placeholder="Include edition, size, minor flaws, or preferred meetup schedule between classes..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm outline-none transition-all resize-none"
+                    ></textarea>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closePostModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Publish to Campus</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Seller Inquiries Modal -->
+<div id="sellerInquiriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+
+        <!-- Modal Header -->
+        <div class="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="messages-square" class="w-5 h-5"></i>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">My Inquiries</h3>
+                    <p class="text-xs text-slate-500">Messages from interested students</p>
+                </div>
+            </div>
+
+            <button onclick="closeSellerInquiriesModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+        </div>
+
+        <!-- Inquiry List -->
+        <div id="sellerInquiriesList" class="p-6 space-y-4">
+
+            <div class="text-center py-8">
+                <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300"></i>
+                <p class="text-sm text-slate-500 mt-3">
+                    Your received inquiries will appear here.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Buyer Inquiries Modal -->
+<div id="buyerInquiriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+
+        <!-- Modal Header -->
+        <div class="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-green-100 text-green-600 flex items-center justify-center">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">My Sent Inquiries</h3>
+                    <p class="text-xs text-slate-500">Replies and updates from sellers</p>
+                </div>
+            </div>
+
+            <button onclick="closeBuyerInquiriesModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+        </div>
+
+        <!-- Buyer Inquiry List -->
+        <div id="buyerInquiriesList" class="p-6 space-y-4">
+
+            <div class="text-center py-8">
+                <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300"></i>
+                <p class="text-sm text-slate-500 mt-3">
+                    Your sent inquiries will appear here.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+       
+  
+      <!-- Admin Panel Modal -->
+      <div id="adminPanelModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-xl overflow-hidden flex flex-col">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between p-5 border-b shrink-0">
+
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">
+                    Admin Panel
+                </h2>
+
+                <p class="text-sm text-slate-500">
+                    Manage marketplace listings
+                </p>
+            </div>
+
+            <button
+                onclick="closeAdminPanel()"
+                class="p-2 rounded-lg hover:bg-slate-100 text-slate-500 shrink-0"
+            >
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+        </div>
+
+        <!-- Content -->
+        <div class="p-5 overflow-y-auto flex-1 min-h-0">
+
+            <div class="mb-5">
+                <h3 class="text-lg font-semibold text-slate-700">
+                    Listing Moderation
+                </h3>
+
+                <p class="text-sm text-slate-500 mt-1">
+                    Review marketplace listings and maintain
+                    the community guidelines.
+                </p>
+            </div>
+
+            <!-- Listings Container -->
+            <div id="adminListingsList" class="space-y-4">
+
+                <p class="text-slate-500 text-sm">
+                    Listings will appear here.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+    <!-- ==================== 5. ITEM DETAIL & QUICK-CHAT / CLAIM MODAL ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+            <!-- Modal Top Banner / Placeholder Graphic -->
+            <div id="detailBanner" class="relative h-44 sm:h-52 flex items-center justify-center p-6">
+                <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div id="detailIconContainer" class="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shadow-lg">
+                    <!-- Icon injected via JS -->
+                </div>
+                <div id="detailBadgesOverlay" class="absolute bottom-4 left-6 flex flex-wrap items-center gap-2">
+                    <!-- Price/Donate & Condition badges injected via JS -->
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div>
+                        <span id="detailCategory" class="text-xs font-bold uppercase tracking-wider text-blue-600">Category</span>
+                        <h3 id="detailTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Item Title</h3>
+                    </div>
+                    <button id="detailSaveBtn" onclick="toggleSaveFromDetail()" class="self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+                        <i data-lucide="bookmark" class="w-4 h-4"></i>
+                        <span id="detailSaveText">Save Item</span>
+                    </button>
+                </div>
+
+                <!-- Seller & Meetup Info Strip -->
+                <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="detailSellerAvatar" class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold text-sm flex items-center justify-center">
+                            JD
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="detailSellerName" class="text-sm font-bold text-slate-900">Student Name</span>
+                                <span id="detailSellerSection" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-bold">BSIT 3-A</span>
+                            </div>
+                            <span class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> Verified Campus Student
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-rose-500"></i>
+                        <span>Meetup: <strong id="detailMeetup" class="text-slate-900">Library Lobby</strong></span>
+                    </div>
+                </div>
+
+                <!-- Item Description -->
+                <div class="mt-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Item Details</h4>
+                    <p id="detailDescription" class="text-sm text-slate-600 leading-relaxed">
+                        Description goes here.
+                    </p>
+                </div>
+
+                <!-- Interactive Quick-Chat / Meetup Arrangement Box -->
+                <div class="mt-6 pt-5 border-t border-slate-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-4 h-4 text-blue-600"></i>
+                            <span id="chatSectionTitle">Message Seller &amp; Arrange Campus Meetup</span>
+                        </h4>
+                        <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online on Campus
+                        </span>
+                    </div>
+
+                    <!-- Chat Message History -->
+                    <div id="chatMessagesBox" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 max-h-44 overflow-y-auto space-y-2.5 mb-3">
+                        <!-- Messages injected via JS -->
+                    </div>
+
+                    <!-- One-Tap Quick Replies -->
+                    <div id="quickRepliesContainer" class="flex flex-wrap gap-1.5 mb-3">
+                        <!-- Quick reply chips injected via JS -->
+                    </div>
+
+                    <!-- Message Input Form -->
+                    <form onsubmit="handleSendMessage(event)" class="flex items-center gap-2">
+                        <input 
+                            type="text" 
+                            id="chatInput" 
+                            required
+                            placeholder="Ask about availability or propose a meetup time..." 
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 text-sm outline-none transition-all"
+                        >
+                        <button 
+                            type="submit" 
+                            id="chatSubmitBtn"
+                            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        >
+                            <span>Send</span>
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // 1. CATEGORIES CONFIGURATION
+        const CATEGORIES = [
+            { id: 'All', label: 'All Items', icon: 'layout-grid' },
+            { id: 'Books & Reviewers', label: 'Books & Reviewers', icon: 'book-open' },
+            { id: 'Electronics & Peripherals', label: 'Electronics & Peripherals', icon: 'cpu' },
+            { id: 'Uniforms & Bags', label: 'Uniforms & Bags', icon: 'shirt' },
+            { id: 'Dorm & Supplies', label: 'Dorm & Supplies', icon: 'lamp-desk' },
+            { id: 'Free/Donations', label: 'Free / Donations', icon: 'heart-handshake' }
+        ];
+
+        // 2. REALISTIC PRE-POPULATED STUDENT ITEMS
+        let items = [
+            {
+                id: 1,
+                title: "Java Programming & Data Structures (11th Ed.)",
+                category: "Books & Reviewers",
+                type: "SELL", // 'SELL' or 'DONATE'
+                price: 380,
+                condition: "Like New",
+                seller: "Marco Santos",
+                section: "BSIT 3-B",
+                meetup: "Library Lobby",
+                postedAgo: "25 mins ago",
+                description: "Clean pages with zero highlights. Used for Object-Oriented Programming & DSA last semester. Includes free printed algorithm cheat sheets tucked inside.",
+                gradient: "from-blue-600 to-indigo-700",
+                icon: "book-open",
+                saved: false,
+                claimed: false,
+                messages: [
+                    { sender: "Marco Santos", text: "Hi! Still available. I have vacant hours today from 1:00 PM to 3:00 PM at the Library Lobby.", time: "10:15 AM" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Cat6 Ethernet Cable (15m) + RJ45 Crimper Kit",
+                category: "Electronics & Peripherals",
+                type: "SELL",
+                price: 250,
+                condition: "Good",
+                seller: "Trisha Mendoza",
+                section: "BSIT 4-A",
+                meetup: "Academic Bldg. Ground Floor",
+                postedAgo: "1 hr ago",
+                description: "Complete networking lab kit! Includes heavy-duty RJ45 crimping tool, LAN cable tester (with 9V battery), 15-meter Cat6 patch cable, and ~20 extra pass-through RJ45 connectors.",
+                gradient: "from-cyan-600 to-blue-700",
+                icon: "network",
+                saved: true,
+                claimed: false,
+                messages: [
+                    { sender: "Trisha Mendoza", text: "Hello! Tested and working 100% for Cisco/Networking lab exams.", time: "9:40 AM" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Casio fx-991EX ClassWiz Scientific Calculator",
+                category: "Electronics & Peripherals",
+                type: "SELL",
+                price: 650,
+                condition: "Like New",
+                seller: "Paolo Reyes",
+                section: "BSIE 3-C",
+                meetup: "Main Gate",
+                postedAgo: "2 hrs ago",
+                description: "Original Casio ClassWiz with slide-on protective hard case. Very crisp LCD screen, solar + battery powered. Allowed in engineering & math board exams.",
+                gradient: "from-violet-600 to-purple-800",
+                icon: "calculator",
+                saved: false,
+                claimed: false,
+                messages: [
+                    { sender: "Paolo Reyes", text: "Hey there! Can meet near Main Gate before 5 PM today.", time: "8:30 AM" }
+                ]
+            },
+            {
+                id: 4,
+                title: "Official QCU PE Uniform Set (Medium)",
+                category: "Uniforms & Bags",
+                type: "DONATE",
+                price: 0,
+                condition: "Good",
+                seller: "Camille Bautista",
+                section: "BSENT 4-A",
+                meetup: "Student Lounge",
+                postedAgo: "3 hrs ago",
+                description: "Graduating senior passing this forward! Freshly washed and ironed PE shirt and jogging pants (Size Medium). No stains or tears. Priority to freshmen who need one.",
+                gradient: "from-emerald-500 to-teal-700",
+                icon: "shirt",
+                saved: false,
+                claimed: false,
+                messages: [
+                    { sender: "Camille Bautista", text: "Hi! Free to claim for any student who needs a PE set this sem. Message me your preferred meetup time!", time: "Yesterday" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Dual-Mode Wireless Mouse (Bluetooth + 2.4GHz)",
+                category: "Electronics & Peripherals",
+                type: "SELL",
+                price: 220,
+                condition: "Like New",
+                seller: "Joshua Lim",
+                section: "BSCS 2-A",
+                meetup: "Library Lobby",
+                postedAgo: "4 hrs ago",
+                description: "Silent-click rechargeable wireless mouse. Works seamlessly with laptops and tablets via Bluetooth 5.1 or USB receiver. Includes USB-C charging cable.",
+                gradient: "from-slate-700 to-slate-900",
+                icon: "mouse",
+                saved: false,
+                claimed: false,
+                messages: [
+                    { sender: "Joshua Lim", text: "Available! Silent clicks so it's great for library study sessions.", time: "Yesterday" }
+                ]
+            },
+            {
+                id: 6,
+                title: "Foldable LED Study Desk Lamp + Pen Holder",
+                category: "Dorm & Supplies",
+                type: "DONATE",
+                price: 0,
+                condition: "Good",
+                seller: "Hannah Cruz",
+                section: "BSA 4-B",
+                meetup: "Campus Canteen",
+                postedAgo: "5 hrs ago",
+                description: "Giving away my extra rechargeable LED study lamp with 3 brightness modes (warm, cool, daylight). Great for late-night exam review or dorm desks.",
+                gradient: "from-amber-500 to-orange-600",
+                icon: "lamp-desk",
+                saved: false,
+                claimed: false,
+                messages: [
+                    { sender: "Hannah Cruz", text: "Free to a good home! Just bring a small tote bag when we meet at the canteen.", time: "Yesterday" }
+                ]
+            },
+            {
+                id: 7,
+                title: "Financial Accounting & Reporting Reviewer Bundle",
+                category: "Books & Reviewers",
+                type: "SELL",
+                price: 300,
+                condition: "Used",
+                seller: "Sophia Garcia",
+                section: "BSA 3-A",
+                meetup: "Library Lobby",
+                postedAgo: "6 hrs ago",
+                description: "Bundle of 2 bound CPA review books with neat pencil annotations and practice problem sets. Helped me pass FAR with a 1.50 grade!",
+                gradient: "from-rose-500 to-pink-700",
+                icon: "library",
+                saved: false,
+                claimed: false,
+                messages: [
+                    { sender: "Sophia Garcia", text: "Hi! Selling both books together as a bundle for ₱300.", time: "2 days ago" }
+                ]
+            },
+            {
+                id: 8,
+                title: "T-Square (24-inch) & Drafting Tube Case",
+                category: "Dorm & Supplies",
+                type: "DONATE",
+                price: 0,
+                condition: "Good",
+                seller: "Rafael Aquino",
+                section: "BSECE 3-B",
+                meetup: "Main Gate",
+                postedAgo: "1 day ago",
+                description: "Donating my acrylic 24-inch T-square and extendable blueprint/plate tube with shoulder strap. Already finished our Engineering Drawing subject.",
+                gradient: "from-teal-500 to-emerald-700",
+                icon: "ruler",
+                saved: false,
+                claimed: false,
+                messages: [
+                    { sender: "Rafael Aquino", text: "Ready for pickup at Main Gate any weekday morning!", time: "2 days ago" }
+                ]
+            }
+        ];
+
+        // 3. APPLICATION STATE
+        let state = {
+            searchQuery: "",
+            selectedCategory: "All",
+            typeFilter: "ALL", // 'ALL', 'SELL', 'DONATE'
+            onlySaved: false,
+            sortBy: "newest",
+            activeItemId: null,
+            itemsRehomedCount: 1428
+        };
+
+        // 4. INITIALIZATION
+        document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const savedListings = await window.loadMarketplaceListings();
+
+        items = savedListings;
+
+        console.log("Loaded Firestore listings:", savedListings);
+
+    } catch (error) {
+        console.error("Error loading listings:", error);
+    }
+
+    renderCategoryPills();
+    updateSavedBadge();
+    renderMarketplace();
+    lucide.createIcons();
+});
+        // 5. RENDER CATEGORY FILTER PILLS
+        function renderCategoryPills() {
+            const container = document.getElementById("categoryFilterBar");
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.selectedCategory === cat.id;
+                const activeClasses = cat.id === 'Free/Donations'
+                    ? (isActive ? "bg-emerald-600 text-white border-emerald-600 shadow-sm" : "bg-emerald-50/80 text-emerald-700 border-emerald-200 hover:bg-emerald-100")
+                    : (isActive ? "bg-blue-600 text-white border-blue-600 shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900");
+
+                return `
+                    <button 
+                        onclick="selectCategory('${cat.id}')" 
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${activeClasses}"
+                    >
+                        <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+                        <span>${cat.label}</span>
+                    </button>
+                `;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        // 6. FILTER & SORT HANDLERS
+        function selectCategory(categoryId) {
+            state.selectedCategory = categoryId;
+            if (categoryId === "Free/Donations") {
+                state.typeFilter = "DONATE";
+                syncTypeTabs();
+            } else if (state.typeFilter === "DONATE" && categoryId !== "All") {
+                state.typeFilter = "ALL";
+                syncTypeTabs();
+            }
+            renderCategoryPills();
+            renderMarketplace();
+        }
+
+        function setTypeFilter(type) {
+            state.typeFilter = type;
+            if (type === "DONATE") {
+                state.selectedCategory = "Free/Donations";
+            } else if (state.selectedCategory === "Free/Donations") {
+                state.selectedCategory = "All";
+            }
+            syncTypeTabs();
+            renderCategoryPills();
+            renderMarketplace();
+        }
+
+        function syncTypeTabs() {
+            document.querySelectorAll(".type-tab").forEach(btn => {
+                btn.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+                btn.classList.add("text-slate-300", "hover:text-white");
+            });
+            const activeTab = document.getElementById(`tab-${state.typeFilter}`);
+            if (activeTab) {
+                activeTab.classList.remove("text-slate-300", "hover:text-white");
+                activeTab.classList.add("bg-white", "text-slate-900", "shadow-sm");
+            }
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val.trim().toLowerCase();
+            // Keep mobile and desktop inputs synchronized
+            document.getElementById("searchInputDesktop").value = val;
+            document.getElementById("searchInputMobile").value = val;
+
+            const hasVal = val.length > 0;
+            document.getElementById("clearSearchDesktop").classList.toggle("hidden", !hasVal);
+            document.getElementById("clearSearchMobile").classList.toggle("hidden", !hasVal);
+
+            renderMarketplace();
+        }
+
+        function clearSearch() {
+            handleSearch("");
+        }
+
+        function toggleSavedFilter() {
+            state.onlySaved = !state.onlySaved;
+            const btn = document.getElementById("savedFilterBtn");
+            if (state.onlySaved) {
+                btn.classList.remove("bg-white", "text-slate-600", "border-slate-200");
+                btn.classList.add("bg-amber-50", "text-amber-700", "border-amber-300");
+            } else {
+                btn.classList.add("bg-white", "text-slate-600", "border-slate-200");
+                btn.classList.remove("bg-amber-50", "text-amber-700", "border-amber-300");
+            }
+            renderMarketplace();
+        }
+
+        function handleSort(sortVal) {
+            state.sortBy = sortVal;
+            renderMarketplace();
+        }
+
+        function resetAllFilters() {
+            state.searchQuery = "";
+            state.selectedCategory = "All";
+            state.typeFilter = "ALL";
+            state.onlySaved = false;
+            state.sortBy = "newest";
+
+            document.getElementById("searchInputDesktop").value = "";
+            document.getElementById("searchInputMobile").value = "";
+            document.getElementById("clearSearchDesktop").classList.add("hidden");
+            document.getElementById("clearSearchMobile").classList.add("hidden");
+            document.getElementById("sortSelect").value = "newest";
+
+            const savedBtn = document.getElementById("savedFilterBtn");
+            savedBtn.classList.add("bg-white", "text-slate-600", "border-slate-200");
+            savedBtn.classList.remove("bg-amber-50", "text-amber-700", "border-amber-300");
+
+            syncTypeTabs();
+            renderCategoryPills();
+            renderMarketplace();
+        }
+
+        // 7. RENDER MARKETPLACE PRODUCT CARDS
+        function renderMarketplace() {
+            const grid = document.getElementById("itemsGrid");
+            const emptyState = document.getElementById("emptyState");
+            const heading = document.getElementById("gridHeading");
+            const countText = document.getElementById("resultsCountText");
+
+            // Filter items
+            let filtered = items.filter(item => {
+                // Saved filter
+                if (state.onlySaved && !item.saved) return false;
+
+                // Hide moderated listings from public marketplace
+                if (item.isHidden === true) return false;
+
+                // Listing type filter
+                if (state.typeFilter === "SELL" && item.type !== "SELL") return false;
+                if (state.typeFilter === "DONATE" && item.type !== "DONATE") return false;
+
+                // Category filter
+                if (state.selectedCategory === "Free/Donations") {
+                    if (item.type !== "DONATE") return false;
+                } else if (state.selectedCategory !== "All") {
+                    if (item.category !== state.selectedCategory) return false;
+                }
+
+                // Search query filter
+                if (state.searchQuery) {
+                    const haystack = `${item.title} ${item.category} ${item.description} ${item.seller} ${item.section} ${item.meetup}`.toLowerCase();
+                    if (!haystack.includes(state.searchQuery)) return false;
+                }
+
+                return true;
+            });
+
+            // Sort items
+            if (state.sortBy === "price-low") {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (state.sortBy === "price-high") {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (state.sortBy === "free-first") {
+                filtered.sort((a, b) => (a.type === "DONATE" ? -1 : 1) - (b.type === "DONATE" ? -1 : 1));
+            } else {
+                // Newest first (highest id first)
+                filtered.sort((a, b) => b.id - a.id);
+            }
+
+            // Update Heading & Result Count
+            if (state.onlySaved) {
+                heading.textContent = "Your Saved Campus Items";
+            } else if (state.typeFilter === "DONATE") {
+                heading.textContent = "Free & Donated Student Gear";
+            } else if (state.selectedCategory !== "All") {
+                heading.textContent = state.selectedCategory;
+            } else {
+                heading.textContent = "Campus Marketplace Feed";
+            }
+            countText.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'listing' : 'listings'} available on campus`;
+
+            // Handle Empty State
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                lucide.createIcons();
+                return;
+            } else {
+                emptyState.classList.add("hidden");
+            }
+
+            // Build Product Cards HTML
+            grid.innerHTML = filtered.map(item => {
+                const isDonate = item.type === "DONATE";
+                const priceBadge = isDonate
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-xs font-extrabold shadow-sm">
+                         <i data-lucide="gift" class="w-3.5 h-3.5"></i> FREE / DONATE
+                       </span>`
+                    : `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white text-slate-900 text-xs font-extrabold shadow-sm">
+                         ₱${item.price.toLocaleString()}
+                       </span>`;
+
+                const conditionColors = {
+                    "Like New": "bg-blue-100 text-blue-800 border-blue-200",
+                    "Good": "bg-amber-100 text-amber-800 border-amber-200",
+                    "Used": "bg-slate-100 text-slate-700 border-slate-200"
+                };
+                const condClass = conditionColors[item.condition] || "bg-slate-100 text-slate-700";
+
+                const actionLabel = item.claimed
+                    ? (isDonate ? "Claim Requested" : "Offer Sent")
+                    : (isDonate ? "Claim Free Item" : "Message Seller");
+
+                const actionBtnStyle = item.claimed
+                    ? "bg-slate-100 text-slate-600 border border-slate-200"
+                    : (isDonate
+                        ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20"
+                        : "bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20");
+
+                return `
+                    <article onclick="openDetailModal('${item.id}')" class="group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col overflow-hidden cursor-pointer">
+                        
+                        <!-- Item Visual Placeholder (Styled Gradient + Icon) -->
+                        <div class="relative h-40 bg-gradient-to-br ${item.gradient} p-4 flex flex-col justify-between overflow-hidden">
+                            <!-- Subtle decorative ring -->
+                            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+
+                            <!-- Top Row: Price/Donate Badge & Posted Time -->
+                            <div class="flex items-center justify-between gap-2 z-10">
+                                ${priceBadge}
+                                <span class="text-[11px] font-medium text-white/90 bg-black/25 backdrop-blur-sm px-2 py-0.5 rounded-md">
+                                    ${item.postedAgo}
+                                </span>
+                            </div>
+
+                            <!-- Center Item Icon -->
+                            <div class="my-auto flex items-center justify-center z-10">
+                                <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-200 shadow-md">
+                                    <i data-lucide="${item.icon}" class="w-7 h-7"></i>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Row: Category Pill -->
+                            <div class="z-10 flex items-center justify-between">
+                                <span class="text-[11px] font-semibold text-white/95 tracking-wide truncate">
+                                    ${item.category}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <!-- Condition & Meetup Row -->
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${condClass}">
+                                        ${item.condition}
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 truncate">
+                                        <i data-lucide="map-pin" class="w-3 h-3 text-rose-500 shrink-0"></i>
+                                        <span class="truncate">${item.meetup}</span>
+                                    </span>
+                                </div>
+
+                                <!-- Item Title -->
+                                <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors">
+                                    ${item.title}
+                                </h3>
+
+                                <!-- Short Description -->
+                                <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+                                    ${item.description}
+                                </p>
+                            </div>
+
+                            <!-- Seller Info & Action Buttons -->
+                            <div class="mt-4 pt-3 border-t border-slate-100">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <div class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0">
+                                            ${getInitials(item.seller)}
+                                        </div>
+                                        <span class="text-xs font-semibold text-slate-700 truncate">${item.seller}</span>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">
+                                        ${item.section}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <button 
+                                        type="button"
+                                        onclick="event.stopPropagation(); openDetailModal('${item.id}')"
+                                        class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${actionBtnStyle}"
+                                    >
+                                        <i data-lucide="${item.claimed ? 'check' : (isDonate ? 'hand-heart' : 'message-circle')}" class="w-3.5 h-3.5"></i>
+                                        <span>${actionLabel}</span>
+                                    </button>
+
+                                    <button 
+                                        type="button"
+                                        onclick="event.stopPropagation(); toggleSaveItem('${item.id}')"
+                                        title="${item.saved ? 'Remove from Saved' : 'Save Item'}"
+                                        class="p-2 rounded-xl border transition-colors cursor-pointer ${item.saved ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-50'}"
+                                    >
+                                        <i data-lucide="bookmark" class="w-4 h-4 ${item.saved ? 'fill-amber-500' : ''}"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        // 8. SAVE / BOOKMARK FUNCTIONALITY
+        function toggleSaveItem(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            item.saved = !item.saved;
+            updateSavedBadge();
+            renderMarketplace();
+            if (state.activeItemId === id) {
+                updateDetailSaveButton(item);
+            }
+            showToast(item.saved ? `Saved "${item.title}" to bookmarks` : "Removed from saved items");
+        }
+
+        function toggleSaveFromDetail() {
+            if (state.activeItemId) {
+                toggleSaveItem(state.activeItemId);
+            }
+        }
+
+        function updateSavedBadge() {
+            const count = items.filter(i => i.saved).length;
+            document.getElementById("savedCountBadge").textContent = count;
+        }
+
+        // 9. '+ POST NEW ITEM' MODAL LOGIC
+        function openPostModal() {
+            const modal = document.getElementById("postItemModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            togglePriceInput();
+            lucide.createIcons();
+        }
+
+        function closePostModal() {
+            const modal = document.getElementById("postItemModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function openSellerInquiriesModal() {
+    const modal = document.getElementById("sellerInquiriesModal");
+    const list = document.getElementById("sellerInquiriesList");
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+
+    list.innerHTML = `
+        <div class="text-center py-8">
+            <p class="text-sm text-slate-500">Loading inquiries...</p>
+        </div>
+    `;
+
+    lucide.createIcons();
+
+    try {
+        const inquiries = await window.loadMarketplaceSellerInquiries();
+
+        if (inquiries.length === 0) {
+            list.innerHTML = `
+                <div class="text-center py-8">
+                    <i data-lucide="inbox"
+                       class="w-10 h-10 mx-auto text-slate-300"></i>
+                    <p class="text-sm text-slate-500 mt-3">
+                        You don't have any inquiries yet.
+                    </p>
+                </div>
+            `;
+
+            lucide.createIcons();
+            return;
+        }
+
+        list.innerHTML = inquiries.map(inquiry => `
+            <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h4 class="font-bold text-slate-900">
+                            ${escapeInquiryText(inquiry.listingTitle)}
+                        </h4>
+
+                        <p class="text-xs text-slate-500 mt-1">
+                            ${escapeInquiryText(inquiry.listingType)}
+                        </p>
+                    </div>
+
+                    <select
+    id="status-${inquiry.id}"
+    onchange="changeInquiryStatus('${inquiry.id}', this.value)"
+    class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+>
+    <option value="Pending" ${inquiry.status === "Pending" ? "selected" : ""}>Pending</option>
+    <option value="Accepted" ${inquiry.status === "Accepted" ? "selected" : ""}>Accepted</option>
+    <option value="Declined" ${inquiry.status === "Declined" ? "selected" : ""}>Declined</option>
+    <option value="Completed" ${inquiry.status === "Completed" ? "selected" : ""}>Completed</option>
+    </select>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-3">
+                    <p class="text-xs text-slate-500 mb-1">
+                        Buyer's Message
+                    </p>
+
+                    <p class="text-sm text-slate-700 whitespace-pre-wrap">
+                        ${escapeInquiryText(inquiry.message)}
+                    </p>
+                </div>
+
+                ${inquiry.reply ? `
+                    <div class="bg-blue-50 rounded-xl p-3">
+                        <p class="text-xs text-blue-600 font-semibold mb-1">
+                            Your Reply
+                        </p>
+
+                        <p class="text-sm text-slate-700 whitespace-pre-wrap">
+                            ${escapeInquiryText(inquiry.reply)}
+                        </p>
+                    </div>
+                ` : ""}
+             <div class="space-y-2">
+    <textarea
+        id="replyInput-${inquiry.id}"
+        rows="3"
+        maxlength="1000"
+        placeholder="Write a reply to the buyer..."
+        class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+    ></textarea>
+
+    <button
+        onclick="sendSellerReply('${inquiry.id}')"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-3 rounded-xl transition-colors"
+    >
+        <i data-lucide="send" class="w-4 h-4 inline-block mr-1"></i>
+        Send Reply
+    </button>
+    </div>
+
+            </div>
+        `).join("");
+
+        lucide.createIcons();
+
+    } catch (error) {
+        console.error("Error loading seller inquiries:", error);
+
+        list.innerHTML = `
+            <div class="text-center py-8">
+                <p class="text-sm text-red-500">
+                    Unable to load inquiries. Please try again.
+                </p>
+            </div>
+        `;
+    }   
+}
+    async function openBuyerInquiriesModal() {
+    const modal = document.getElementById("buyerInquiriesModal");
+    const list = document.getElementById("buyerInquiriesList");
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+
+    list.innerHTML = `
+        <div class="text-center py-8">
+            <p class="text-sm text-slate-500">Loading your inquiries...</p>
+        </div>
+    `;
+
+    lucide.createIcons();
+
+    try {
+        const inquiries = await window.loadMarketplaceBuyerInquiries();
+
+        if (inquiries.length === 0) {
+            list.innerHTML = `
+                <div class="text-center py-8">
+                    <i data-lucide="inbox"
+                       class="w-10 h-10 mx-auto text-slate-300"></i>
+                    <p class="text-sm text-slate-500 mt-3">
+                        You haven't sent any inquiries yet.
+                    </p>
+                </div>
+            `;
+
+            lucide.createIcons();
+            return;
+        }
+
+        list.innerHTML = inquiries.map(inquiry => `
+            <div class="border border-slate-200 rounded-2xl p-4 space-y-3">
+
+                <div>
+                    <h4 class="font-bold text-slate-900">
+                        ${escapeInquiryText(inquiry.listingTitle)}
+                    </h4>
+
+                    <p class="text-xs text-slate-500 mt-1">
+                        ${escapeInquiryText(inquiry.listingType)}
+                    </p>
+                </div>
+
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold
+                        ${inquiry.status === "Accepted" ? "bg-green-100 text-green-700" :
+                          inquiry.status === "Declined" ? "bg-red-100 text-red-700" :
+                          inquiry.status === "Completed" ? "bg-blue-100 text-blue-700" :
+                          "bg-yellow-100 text-yellow-700"}">
+                        ${escapeInquiryText(inquiry.status)}
+                    </span>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-3">
+                    <p class="text-xs text-slate-500 mb-1">
+                        Your Message
+                    </p>
+
+                    <p class="text-sm text-slate-700 whitespace-pre-wrap">
+                        ${escapeInquiryText(inquiry.message)}
+                    </p>
+                </div>
+
+                ${inquiry.reply ? `
+                    <div class="bg-blue-50 rounded-xl p-3">
+                        <p class="text-xs text-blue-600 font-semibold mb-1">
+                            Seller's Reply
+                        </p>
+
+                        <p class="text-sm text-slate-700 whitespace-pre-wrap">
+                            ${escapeInquiryText(inquiry.reply)}
+                        </p>
+                    </div>
+                ` : `
+                    <div class="bg-slate-50 rounded-xl p-3">
+                        <p class="text-sm text-slate-500 italic">
+                            Awaiting seller reply...
+                        </p>
+                    </div>
+                `}
+
+            </div>
+        `).join("");
+
+        lucide.createIcons();
+
+    } catch (error) {
+        console.error("Error loading buyer inquiries:", error);
+
+        list.innerHTML = `
+            <div class="text-center py-8">
+                <p class="text-sm text-red-500">
+                    Unable to load your inquiries. Please try again.
+                </p>
+            </div>
+        `;
+    }
+}
+   window.openBuyerInquiriesModal = openBuyerInquiriesModal;
+
+         async function sendSellerReply(inquiryId) {
+    const textarea = document.getElementById(`replyInput-${inquiryId}`);
+    const replyText = textarea.value.trim();
+
+    if (!replyText) {
+        alert("Please write a reply first.");
+        return;
+    }
+
+    try {
+        await window.replyToMarketplaceInquiry(inquiryId, replyText);
+
+        alert("Reply sent successfully!");
+
+        await openSellerInquiriesModal();
+
+    } catch (error) {
+        console.error("Error sending reply:", error);
+        alert("Unable to send reply. Please try again.");
+    }
+}
+
+   window.sendSellerReply = sendSellerReply;
+
+   window.openBuyerInquiriesModal = openBuyerInquiriesModal;
+   window.closeBuyerInquiriesModal = closeBuyerInquiriesModal;
+
+   async function changeInquiryStatus(inquiryId, newStatus) {
+    try {
+        await window.updateMarketplaceInquiryStatus(inquiryId, newStatus);
+
+        alert("Inquiry status updated successfully!");
+
+        await openSellerInquiriesModal();
+
+    } catch (error) {
+        console.error("Error updating inquiry status:", error);
+        alert("Unable to update inquiry status. Please try again.");
+    }
+}
+
+window.changeInquiryStatus = changeInquiryStatus;
+
+        function closeSellerInquiriesModal() {
+        const modal = document.getElementById("sellerInquiriesModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        }
+        
+        function closeBuyerInquiriesModal() {
+    const modal = document.getElementById("buyerInquiriesModal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+        }
+
+        function togglePriceInput() {
+            const selectedType = document.querySelector('input[name="listingType"]:checked').value;
+            const priceInput = document.getElementById("itemPrice");
+            if (selectedType === "DONATE") {
+                priceInput.value = "";
+                priceInput.placeholder = "Free (₱0)";
+                priceInput.disabled = true;
+                priceInput.required = false;
+            } else {
+                priceInput.disabled = false;
+                priceInput.required = true;
+                priceInput.placeholder = "250";
+            }
+        }
+
+        async function handlePostSubmit(event) {
+            event.preventDefault();
+
+            const listingType = document.querySelector('input[name="listingType"]:checked').value;
+            const title = document.getElementById("itemTitle").value.trim();
+            const category = document.getElementById("itemCategory").value;
+            const priceVal = listingType === "DONATE" ? 0 : parseInt(document.getElementById("itemPrice").value, 10) || 0;
+            const condition = document.getElementById("itemCondition").value;
+            const meetup = document.getElementById("itemMeetup").value;
+            const seller = document.getElementById("sellerName").value.trim() || "Student Seller";
+            const section = document.getElementById("sellerSection").value.trim() || "QCU Student";
+            const description = document.getElementById("itemDescription").value.trim();
+
+            // Choose category-appropriate visual styling
+            const categoryStyles = {
+                "Books & Reviewers": { gradient: "from-blue-600 to-indigo-700", icon: "book-open" },
+                "Electronics & Peripherals": { gradient: "from-violet-600 to-indigo-800", icon: "cpu" },
+                "Uniforms & Bags": { gradient: "from-emerald-500 to-teal-700", icon: "shirt" },
+                "Dorm & Supplies": { gradient: "from-amber-500 to-orange-600", icon: "lamp-desk" }
+            };
+            const style = listingType === "DONATE"
+                ? { gradient: "from-emerald-500 to-teal-700", icon: categoryStyles[category]?.icon || "gift" }
+                : (categoryStyles[category] || { gradient: "from-blue-600 to-indigo-700", icon: "package" });
+
+            const newItem = {
+                id: Date.now(),
+                title,
+                category,
+                type: listingType,
+                price: priceVal,
+                condition,
+                seller,
+                section,
+                meetup,
+                postedAgo: "Just now",
+                description,
+                gradient: style.gradient,
+                icon: style.icon,
+                saved: false,
+                claimed: false,
+                messages: [
+                    {
+                        sender: seller,
+                        text: listingType === "DONATE"
+                            ? `Hi! I'm donating this item for free. Let me know when you can meet at ${meetup}.`
+                            : `Hi! Thanks for checking out my listing. Available for campus meetup at ${meetup}!`,
+                        time: "Just now"
+                    }
+                ]
+            };
+
+            try {
+    const savedListing = await window.saveMarketplaceListing({
+        title,
+        category,
+        type: listingType,
+        price: priceVal,
+        condition,
+        seller,
+        section,
+        meetup,
+        description,
+        gradient: style.gradient,
+        icon: style.icon
+    });
+
+    newItem.id = savedListing.id;
+    items.unshift(newItem);
+
+} catch (error) {
+    console.error("Error saving listing:", error);
+    showToast("Unable to post listing. Please log in first.", "error");
+    return;
+}
+            state.itemsRehomedCount += 1;
+            document.getElementById("statItemsRehomed").textContent = state.itemsRehomedCount.toLocaleString();
+
+            // Reset form & close modal
+            document.getElementById("postItemForm").reset();
+            togglePriceInput();
+            closePostModal();
+
+            // Ensure new item is visible in feed
+            state.selectedCategory = "All";
+            state.typeFilter = "ALL";
+            state.onlySaved = false;
+            syncTypeTabs();
+            renderCategoryPills();
+            renderMarketplace();
+
+            showToast(listingType === "DONATE"
+                ? `🎉 Your free donation "${title}" is now live!`
+                : `✅ Listed "${title}" for ₱${priceVal.toLocaleString()}!`
+            );
+        }
+
+        // 10. ITEM DETAIL & QUICK-CHAT / CLAIM MODAL LOGIC
+        function openDetailModal(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            state.activeItemId = id;
+            const isDonate = item.type === "DONATE";
+
+            // Set Banner Gradient & Icon
+            const banner = document.getElementById("detailBanner");
+            banner.className = `relative h-44 sm:h-52 flex items-center justify-center p-6 bg-gradient-to-br ${item.gradient}`;
+
+            document.getElementById("detailIconContainer").innerHTML = `<i data-lucide="${item.icon}" class="w-10 h-10"></i>`;
+
+            // Badges Overlay
+            const priceBadge = isDonate
+                ? `<span class="px-3 py-1 rounded-xl bg-emerald-500 text-white text-xs font-extrabold shadow">FREE / DONATE</span>`
+                : `<span class="px-3 py-1 rounded-xl bg-white text-slate-900 text-xs font-extrabold shadow">₱${item.price.toLocaleString()}</span>`;
+
+            document.getElementById("detailBadgesOverlay").innerHTML = `
+                ${priceBadge}
+                <span class="px-3 py-1 rounded-xl bg-black/30 backdrop-blur-md text-white text-xs font-semibold border border-white/15">
+                    Condition: ${item.condition}
+                </span>
+            `;
+
+            // Details
+            document.getElementById("detailCategory").textContent = item.category;
+            document.getElementById("detailTitle").textContent = item.title;
+            document.getElementById("detailSellerAvatar").textContent = getInitials(item.seller);
+            document.getElementById("detailSellerName").textContent = item.seller;
+            document.getElementById("detailSellerSection").textContent = item.section;
+            document.getElementById("detailMeetup").textContent = item.meetup;
+            document.getElementById("detailDescription").textContent = item.description;
+
+            updateDetailSaveButton(item);
+
+            // Configure Quick-Chat Section
+            document.getElementById("chatSectionTitle").textContent = isDonate
+                ? "Claim Donation & Arrange Campus Pickup"
+                : "Message Seller & Arrange Campus Meetup";
+
+            const submitBtn = document.getElementById("chatSubmitBtn");
+            submitBtn.className = isDonate
+                ? "px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                : "px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer";
+
+            // Render Quick Reply Chips
+            const quickReplies = isDonate
+                ? [
+                    `Hi ${item.seller.split(' ')[0]}! Can I claim this?`,
+                    `Free to pick up at ${item.meetup} today?`,
+                    `Thank you for sharing this!`
+                  ]
+                : [
+                    `Is this still available?`,
+                    `Can we meet at ${item.meetup} today?`,
+                    `Can you do ₱${Math.max(50, item.price - 30)} student price?`
+                  ];
+
+            document.getElementById("quickRepliesContainer").innerHTML = quickReplies.map(text => `
+                <button 
+                    type="button" 
+                    onclick="sendQuickReply('${text.replace(/'/g, "\\'")}')"
+                    class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 text-[11px] font-medium text-slate-600 transition-colors cursor-pointer"
+                >
+                    ${text}
+                </button>
+            `).join("");
+
+            renderChatMessages(item);
+
+            const modal = document.getElementById("detailModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById("detailModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            state.activeItemId = null;
+        }
+
+        function updateDetailSaveButton(item) {
+            const btn = document.getElementById("detailSaveBtn");
+            const txt = document.getElementById("detailSaveText");
+            if (item.saved) {
+                btn.className = "self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-700 transition-colors cursor-pointer";
+                txt.textContent = "Saved";
+            } else {
+                btn.className = "self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer";
+                txt.textContent = "Save Item";
+            }
+        }
+
+        function renderChatMessages(item) {
+            const box = document.getElementById("chatMessagesBox");
+            item.messages = Array.isArray(item.messages) ? item.messages : [];
+            box.innerHTML = item.messages.map(msg => {
+                const isMe = msg.sender === "You";
+                return `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="text-[10px] font-bold text-slate-500">${msg.sender}</span>
+                            <span class="text-[10px] text-slate-400">${msg.time}</span>
+                        </div>
+                        <div class="px-3.5 py-2 rounded-2xl text-xs leading-relaxed max-w-[85%] ${isMe ? 'bg-blue-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-700 rounded-bl-sm shadow-2xs'}">
+                            ${msg.text}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendQuickReply(text) {
+            document.getElementById("chatInput").value = text;
+            handleSendMessage(new Event("submit"));
+        }
+
+      async function handleSendMessage(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+
+    if (!text || !state.activeItemId) return;
+
+    const item = items.find(i => i.id === state.activeItemId);
+    if (!item) return;
+
+    if (!item.ownerUid) {
+        alert("Seller information is missing. Please try again.");
+        return;
+    }
+
+    try {
+        await window.sendMarketplaceInquiry({
+            listingId: item.id,
+            sellerUid: item.ownerUid,
+            listingTitle: item.title,
+            listingType: item.type,
+            sellerName: item.seller,
+            message: text
+        });
+
+        input.value = "";
+
+        alert("Your inquiry has been sent to the seller!");
+
+    } catch (error) {
+        console.error("Error sending inquiry:", error);
+        alert("Unable to send your inquiry. Please log in and try again.");
+    }
+}
+
+       function escapeInquiryText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
+
+        // 11. UTILITY HELPERS
+        function getInitials(name) {
+            return name
+                .split(" ")
+                .map(part => part[0])
+                .join("")
+                .toUpperCase()
+                .slice(0, 2);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 animate-slide-up";
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Close modals on Escape key or backdrop click
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closePostModal();
+                closeDetailModal();
+            }
+        });
+
+        document.getElementById("postItemModal").addEventListener("click", (e) => {
+            if (e.target.id === "postItemModal") closePostModal();
+        });
+
+        document.getElementById("detailModal").addEventListener("click", (e) => {
+            if (e.target.id === "detailModal") closeDetailModal();
+        });
+    </script>
+
+        <script type="module">
+    import {
+        saveListing,
+        loadListings,
+        loadAdminListings,
+        getCurrentUser,
+        sendInquiry,
+        loadSellerInquiries,
+        loadBuyerInquiries,
+        replyToInquiry,
+        updateInquiryStatus,
+        deleteListing,
+        moderateListing
+    } from "./marketplace-firebase.js";
+
+
+    window.saveMarketplaceListing = saveListing;
+    window.loadMarketplaceListings = loadListings;
+    window.sendMarketplaceInquiry = sendInquiry;
+    window.loadMarketplaceSellerInquiries = loadSellerInquiries;
+    window.loadMarketplaceBuyerInquiries = loadBuyerInquiries;
+    window.replyToMarketplaceInquiry = replyToInquiry;
+    window.updateMarketplaceInquiryStatus = updateInquiryStatus;
+    window.deleteMarketplaceListing = deleteListing;
+    window.moderateMarketplaceListing = moderateListing;
+    window.loadAdminMarketplaceListings = loadAdminListings;
+
+    
+   window.openAdminPanel = async function () {
+    const modal = document.getElementById("adminPanelModal");
+    const list = document.getElementById("adminListingsList");
+
+    modal.classList.remove("hidden");
+    list.replaceChildren();
+
+    const loading = document.createElement("p");
+    loading.className = "text-slate-500 text-sm";
+    loading.textContent = "Loading listings...";
+    list.appendChild(loading);
+
+    try {
+        const listings = await window.loadAdminMarketplaceListings();
+
+        list.replaceChildren();
+
+        if (listings.length === 0) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "text-slate-500 text-sm";
+            emptyMessage.textContent = "No marketplace listings found.";
+            list.appendChild(emptyMessage);
+            return;
+        }
+
+        listings.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "border border-slate-200 rounded-xl p-4 space-y-3";
+
+            const title = document.createElement("h4");
+            title.className = "font-semibold text-slate-800";
+            title.textContent = item.title || "Untitled Listing";
+
+            const price = document.createElement("p");
+            price.className = "text-sm text-blue-600 font-medium";
+            price.textContent = "Price: " + (item.price ?? "Not specified");
+
+            const condition = document.createElement("p");
+            condition.className = "text-sm text-slate-600";
+            condition.textContent = "Condition: " + (item.condition || "Not specified");
+
+            const description = document.createElement("p");
+            description.className = "text-sm text-slate-600";
+            description.textContent = item.description || "No description provided.";
+
+           const moderationButton = document.createElement("button");
+           moderationButton.type = "button";
+
+           moderationButton.textContent = item.isHidden === true
+    ? "Restore Listing"
+    : "Hide Listing";
+
+           moderationButton.className = item.isHidden === true
+    ? "px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium transition-colors"
+    : "px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium transition-colors";
+
+           moderationButton.addEventListener("click", async () => {
+    const nextHiddenState = item.isHidden !== true;
+
+    const confirmed = window.confirm(
+        nextHiddenState
+            ? "Hide this listing from the public marketplace?"
+            : "Restore this listing to the public marketplace?"
+    );
+
+    if (!confirmed) return;
+
+    moderationButton.disabled = true;
+
+    try {
+        await window.moderateMarketplaceListing(item.id, nextHiddenState);
+
+        window.alert(
+            nextHiddenState
+                ? "Listing hidden successfully."
+                : "Listing restored successfully."
+        );
+
+        await window.openAdminPanel();
+
+    } catch (error) {
+        console.error("Error moderating listing:", error);
+        window.alert("Unable to update listing. Please try again.");
+    }
+});
+
+            card.append(title, price, condition, description, moderationButton);
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Error loading admin listings:", error);
+
+        list.replaceChildren();
+
+        const errorMessage = document.createElement("p");
+        errorMessage.className = "text-red-500 text-sm";
+        errorMessage.textContent = "Unable to load listings. Please try again.";
+
+        list.appendChild(errorMessage);
+    }
+};
+
+window.closeAdminPanel = function () {
+    document.getElementById("adminPanelModal").classList.add("hidden");
+};
+
+// Admin listing removal handler
+window.removeAdminListing = async function (listingId) {
+    const confirmed = window.confirm(
+        "Are you sure you want to remove this listing? This action cannot be undone."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        await window.deleteMarketplaceListing(listingId);
+
+        window.alert("Listing removed successfully.");
+
+        await window.openAdminPanel();
+
+    } catch (error) {
+        console.error("Error removing listing:", error);
+        window.alert("Unable to remove listing. Please try again.");
+    }
+};
+
+const user = await getCurrentUser();
+
+console.log("Marketplace Firebase user:", user);
+
+const adminUIDs = [
+    "3blTNRNEDQY7r1b8qX9clWUZlIJ3",
+    "fZoGLi8CqRQ5Y0xml7HKtcA600o1"
+];
+
+const adminPanelBtn = document.getElementById("adminPanelBtn");
+
+if (user && adminUIDs.includes(user.uid)) {
+    adminPanelBtn?.classList.remove("hidden");
+}
+    
+    </script>
+</body>
+</html>

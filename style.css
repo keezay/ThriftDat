@@ -1,0 +1,60 @@
+body {
+    text-align: center;
+}
+
+/* Move the form lower */
+form {
+    margin-top: 50px;
+}
+
+/* Align labels */
+form label {
+    display: inline-block;
+    width: 130px;
+    text-align: right;
+    margin-right: 8px;
+}
+
+/* Make input fields equal in width */
+form input {
+    width: 190px;
+    box-sizing: border-box;
+}
+.password-container {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+}
+
+.password-container input {
+    width: 190px;
+    padding-right: 35px;
+    box-sizing: border-box;
+}
+
+#toggleLoginPassword,
+#togglePassword,
+#toggleConfirmPassword {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 2;
+}
+
+#toggleLoginPassword svg,
+#togglePassword svg,
+#toggleConfirmPassword svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+}
