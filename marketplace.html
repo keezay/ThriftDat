@@ -3,61 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>QCU CampusShare | Student Buy, Sell & Donate Marketplace</title>
+    <title>ThriftDat | QCU Student Marketplace</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="tailwind-theme.js"></script>
 
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Outfit (Agrandir fallback) + Shrikhand (Candice fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Shrikhand&display=swap" rel="stylesheet">
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Custom Styles -->
+    <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="style.css">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        campus: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            900: '#1e3a8a',
-                        }
-                    }
-                }
-            }
-        };
-    </script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900 pb-20 md:pb-0">
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900 pb-20 md:pb-0">
 
     <!-- ==================== 1. STICKY TOP NAVIGATION BAR ==================== -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <header class="theme-header sticky top-0 z-40 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
 
                 <!-- Brand Logo -->
-                <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink group">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform shrink-0">
-                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-                    </div>
-                    <div class="flex flex-col min-w-0">
-                        <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 leading-none truncate">QCU <span class="text-blue-600">CampusShare</span></span>
-                        <span class="text-[10px] sm:text-[11px] font-medium text-slate-500 tracking-wide mt-0.5 truncate">Student Circular Hub</span>
-                    </div>
-                </a>
+                <a href="#" onclick="resetAllFilters(); return false;" class="logo shrink-0" style="font-size:1.45rem" aria-label="ThriftDat"><span class="plaid"></span><span class="word">Thrift</span><span class="word">Dat!</span></a>
 
                 <!-- Flexible Expand-on-Click Desktop & Tablet Search Bar -->
                 <div id="desktopSearchContainer" style="max-width: 170px;" class="hidden md:flex items-center flex-1 mx-2 search-bar-collapsible">
@@ -188,7 +161,7 @@
     </header>
 
     <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
-    <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-area-pb">
+    <nav aria-label="Mobile Navigation" class="theme-tabbar md:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-area-pb">
         <div class="grid grid-cols-5 items-center pt-1.5 px-1">
             <button
                 type="button"
@@ -403,8 +376,8 @@
     <footer class="bg-white border-t border-slate-200 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">Q</div>
-                <span class="font-semibold text-slate-700">QCU CampusShare</span>
+                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">T</div>
+                <span class="font-semibold text-slate-700">ThriftDat</span>
                 <span>• Student-to-Student Sustainability Initiative</span>
             </div>
             <p>Tip: Always meet in well-lit, public campus spots like the Library Lobby or Main Gate.</p>
