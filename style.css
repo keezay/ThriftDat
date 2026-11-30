@@ -7,6 +7,12 @@ display: none;
 scrollbar-width: none;
 }
 
+/* Smooth expand-on-click / shrink-on-blur search bar */
+.search-bar-collapsible {
+transition: max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+will-change: max-width;
+}
+
 /* Subtle modal entrance animation */
 @keyframes slideUpFade {
 from {
