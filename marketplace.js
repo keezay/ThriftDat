@@ -515,6 +515,50 @@ function shrinkDesktopSearch() {
     });
 }
 
+function expandMobileSearch() {
+    const input = document.getElementById("searchInputMobile");
+    const icon = document.getElementById("mobileSearchIcon");
+    if (input) {
+        input.placeholder = "Search textbooks, calculators, PE uniforms...";
+    }
+    if (icon) {
+        icon.classList.remove("text-slate-400");
+        icon.classList.add("text-blue-600");
+    }
+}
+
+function shrinkMobileSearch() {
+    const input = document.getElementById("searchInputMobile");
+    const icon = document.getElementById("mobileSearchIcon");
+    if (input) {
+        input.placeholder = "Search campus items...";
+    }
+    if (icon) {
+        icon.classList.remove("text-blue-600");
+        icon.classList.add("text-slate-400");
+    }
+}
+
+function syncMobileBottomNav() {
+    const exploreBtn = document.getElementById("mobileNavExplore");
+    const savedBtn = document.getElementById("mobileNavSaved");
+    const myItemsBtn = document.getElementById("mobileNavMyListings");
+    if (!exploreBtn || !savedBtn || !myItemsBtn) return;
+
+    const setTabActive = (btn, active, activeColor = "text-blue-600") => {
+        btn.classList.remove("text-blue-600", "text-amber-600", "text-indigo-600", "text-slate-500", "font-bold", "font-medium");
+        if (active) {
+            btn.classList.add(activeColor, "font-bold");
+        } else {
+            btn.classList.add("text-slate-500", "font-medium");
+        }
+    };
+
+    setTabActive(exploreBtn, !state.onlySaved && !state.onlyMyListings, "text-blue-600");
+    setTabActive(savedBtn, state.onlySaved, "text-amber-600");
+    setTabActive(myItemsBtn, state.onlyMyListings, "text-indigo-600");
+}
+
 function toggleSavedFilter() {
     state.onlySaved = !state.onlySaved;
     if (state.onlySaved && state.onlyMyListings) {
@@ -533,6 +577,7 @@ function toggleSavedFilter() {
         btn.classList.add("bg-white", "text-slate-600", "border-slate-200");
         btn.classList.remove("bg-amber-50", "text-amber-700", "border-amber-300");
     }
+    syncMobileBottomNav();
     renderMarketplace();
 }
 
@@ -560,6 +605,7 @@ function toggleMyListingsFilter() {
             btn.classList.remove("bg-indigo-50", "text-indigo-700", "border-indigo-300");
         }
     }
+    syncMobileBottomNav();
     renderMarketplace();
 }
 
@@ -592,6 +638,7 @@ function resetAllFilters() {
         myListingsBtn.classList.remove("bg-indigo-50", "text-indigo-700", "border-indigo-300");
     }
 
+    syncMobileBottomNav();
     syncTypeTabs();
     renderCategoryPills();
     renderMarketplace();
@@ -862,7 +909,12 @@ function toggleSaveFromDetail() {
 function updateSavedBadge() {
     const count = items.filter((i) => i.saved).length;
     const badge = document.getElementById("savedCountBadge");
+    const mobileBadge = document.getElementById("savedCountBadgeMobile");
     if (badge) badge.textContent = count;
+    if (mobileBadge) {
+        mobileBadge.textContent = count;
+        mobileBadge.classList.toggle("hidden", count === 0);
+    }
 }
 
 function openPostModal() {
@@ -2021,6 +2073,8 @@ Object.assign(window, {
     clearSearch,
     expandDesktopSearch,
     shrinkDesktopSearch,
+    expandMobileSearch,
+    shrinkMobileSearch,
     toggleSavedFilter,
     toggleMyListingsFilter,
     handleSort,
