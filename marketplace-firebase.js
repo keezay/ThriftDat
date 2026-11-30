@@ -30,7 +30,7 @@ export function getCurrentUser() {
 
 // Check if the logged-in student is an authorized admin
 export async function checkUserIsAdmin(user) {
-    if (!user) raeturn false;
+    if (!user) return false;
     if (adminUIDs.includes(user.uid)) return true;
 
     try {
