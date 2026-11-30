@@ -464,6 +464,59 @@ function clearSearch() {
     handleSearch("");
 }
 
+function expandDesktopSearch() {
+    const container = document.getElementById("desktopSearchContainer");
+    const input = document.getElementById("searchInputDesktop");
+    const icon = document.getElementById("desktopSearchIcon");
+
+    if (container) {
+        container.classList.remove("max-w-[175px]", "lg:max-w-[230px]", "mx-2", "lg:mx-3");
+        container.classList.add("max-w-2xl", "mx-3", "lg:mx-5");
+    }
+    if (input) {
+        input.placeholder = "Search textbooks, calculators, PE uniforms, cables...";
+    }
+    if (icon) {
+        icon.classList.remove("text-slate-400");
+        icon.classList.add("text-blue-600");
+    }
+
+    // Temporarily tuck secondary button labels on medium/large screens so the search bar opens wide
+    document.querySelectorAll("[data-nav-label]").forEach((label) => {
+        label.classList.add("xl:inline");
+        label.classList.remove("md:inline", "lg:inline");
+    });
+}
+
+function shrinkDesktopSearch() {
+    const container = document.getElementById("desktopSearchContainer");
+    const input = document.getElementById("searchInputDesktop");
+    const icon = document.getElementById("desktopSearchIcon");
+
+    if (container) {
+        container.classList.remove("max-w-2xl", "mx-3", "lg:mx-5");
+        container.classList.add("max-w-[175px]", "lg:max-w-[230px]", "mx-2", "lg:mx-3");
+    }
+    if (input) {
+        input.placeholder = "Search items...";
+    }
+    if (icon) {
+        icon.classList.remove("text-blue-600");
+        icon.classList.add("text-slate-400");
+    }
+
+    // Restore button labels when search bar shrinks back
+    document.querySelectorAll("[data-nav-label]").forEach((label) => {
+        label.classList.remove("xl:inline");
+        const parentBtn = label.closest("button");
+        if (parentBtn && (parentBtn.id === "savedFilterBtn" || parentBtn.id === "myListingsFilterBtn")) {
+            label.classList.add("lg:inline");
+        } else {
+            label.classList.add("md:inline");
+        }
+    });
+}
+
 function toggleSavedFilter() {
     state.onlySaved = !state.onlySaved;
     if (state.onlySaved && state.onlyMyListings) {
@@ -1925,6 +1978,11 @@ function showCustomConfirm(title, message) {
 
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+        const activeEl = document.activeElement;
+        if (activeEl && (activeEl.id === "searchInputDesktop" || activeEl.id === "searchInputMobile")) {
+            activeEl.blur();
+            return;
+        }
         closePostModal();
         closeDetailModal();
         closeSellerInquiriesModal();
@@ -1963,6 +2021,8 @@ Object.assign(window, {
     setTypeFilter,
     handleSearch,
     clearSearch,
+    expandDesktopSearch,
+    shrinkDesktopSearch,
     toggleSavedFilter,
     toggleMyListingsFilter,
     handleSort,
