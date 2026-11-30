@@ -1,7 +1,5 @@
 body {
 font-family: var(--font-body);
-background: var(--paper);
-color: var(--crow);
 }
 
 /* Hide horizontal scrollbar on category pill strip while preserving touch scroll */
@@ -56,46 +54,57 @@ transform: translateY(0) scale(1);
 animation: slideUp 0.22s ease-out forwards;
 }
 
-/* Classic Auth & Home Layout */
+/* Classic Auth & Home Layout (themed with the ThriftDat palette) */
 .classic-auth-shell {
-min-height: 100dvh;
+position: relative;
+isolation: isolate;
+overflow: hidden;
+min-height: calc(100dvh - 4.4rem);
 display: flex;
 align-items: center;
 justify-content: center;
-padding: 1rem;
-background:
-radial-gradient(var(--diplomatic) 1.2px, transparent 1.6px) 0 0 / 11px 11px,
-linear-gradient(180deg, var(--winter) 0%, var(--mist) 55%, #8d97b3 100%);
-background-blend-mode: soft-light, normal;
+padding: 2rem 1rem 3rem;
+background: transparent;
 }
 
 .classic-card {
 width: 100%;
 max-width: 440px;
-background: var(--paper);
-border: 2px solid var(--crow);
-border-radius: 1.75rem;
-padding: 1.75rem 1.25rem;
-box-shadow: 6px 6px 0 var(--diplomatic);
+background: var(--winter);
+border: none;
+border-radius: 30px;
+padding: 1.9rem 1.4rem;
+box-shadow: 0 22px 44px -26px rgba(30, 9, 18, 0.55);
 text-align: center;
 }
 
 @media (min-width: 640px) {
 .classic-auth-shell {
-padding: 1.5rem;
+padding: 2.5rem 1.5rem 3.5rem;
 }
 .classic-card {
-padding: 2rem 1.75rem;
+padding: 2.2rem 1.9rem;
 }
+}
+
+@media (max-width: 760px) {
+.classic-auth-shell {
+min-height: calc(100dvh - 6.6rem);
+}
+}
+
+.home-logo {
+font-size: 3.3rem;
+margin: 0.4rem 0 0.2rem;
 }
 
 .classic-nav {
 display: flex;
 justify-content: center;
-gap: 0.75rem;
+gap: 0.6rem;
 margin-bottom: 1.25rem;
-padding-bottom: 0.75rem;
-border-bottom: 1px solid var(--hearth);
+padding-bottom: 0.9rem;
+border-bottom: 1px solid rgba(55, 67, 95, 0.15);
 }
 
 .classic-nav a {
@@ -103,16 +112,16 @@ flex: 1;
 max-width: 130px;
 font-size: 0.875rem;
 font-weight: 600;
-color: var(--wharf);
+color: var(--diplomatic);
 text-decoration: none;
 padding: 0.55rem 0.75rem;
 border-radius: 999px;
+border: 2px solid transparent;
 transition: all 0.15s ease;
 }
 
 .classic-nav a:hover {
-background: var(--winter);
-color: var(--crow);
+background: rgba(55, 67, 95, 0.12);
 }
 
 .classic-nav a.active {
@@ -136,19 +145,24 @@ margin-bottom: 0.35rem;
 
 .classic-form-row input {
 width: 100%;
-min-height: 44px;
-padding: 0.625rem 0.875rem;
+min-height: 46px;
+padding: 0.625rem 1.1rem;
 font-size: 0.9375rem;
-border: 1.5px solid var(--hearth);
-background: #fff;
+color: var(--crow);
+background: var(--paper);
+border: 2px solid var(--wharf);
 border-radius: 999px;
 outline: none;
 transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.classic-form-row input::placeholder {
+color: #7d858a;
+}
+
 .classic-form-row input:focus {
 border-color: var(--diplomatic);
-box-shadow: 0 0 0 3px rgba(55, 67, 95, 0.2);
+box-shadow: 0 0 0 3px rgba(55, 67, 95, 0.22);
 }
 
 .password-container {
@@ -157,19 +171,20 @@ width: 100%;
 }
 
 .password-container input {
-padding-right: 2.75rem;
+padding-right: 3rem;
 }
 
 .password-container button {
 position: absolute;
-right: 0.5rem;
+right: 0.45rem;
 top: 50%;
 transform: translateY(-50%);
 min-width: 36px;
 min-height: 36px;
 background: transparent;
 border: none;
-color: var(--wharf);
+border-radius: 50%;
+color: var(--diplomatic);
 cursor: pointer;
 display: flex;
 align-items: center;
@@ -178,7 +193,12 @@ padding: 0.25rem;
 }
 
 .password-container button:hover {
-color: var(--crow);
+background: rgba(55, 67, 95, 0.12);
+}
+
+.password-container button:focus-visible {
+outline: 3px solid var(--crow);
+outline-offset: 1px;
 }
 
 .password-container svg {
@@ -186,14 +206,12 @@ width: 18px;
 height: 18px;
 }
 
-/* Pill buttons on auth pages (Tailwind blue is remapped to Diplomatic) */
-.classic-card button[type="submit"] { border-radius: 999px !important; }
+/* Pill-shaped submit buttons to match the design file's button card */
+#loginSubmitBtn,
+#registerSubmitBtn {
+border-radius: 9999px;
+}
 
-/* Logo sizing helpers */
-.classic-card .logo { margin: 0.25rem auto 1rem; }
-.logo.md { font-size: 2.1rem; }
-.logo.lg { font-size: 2.9rem; }
-
-/* Marketplace chrome */
-.theme-header { background: rgba(251, 247, 234, 0.94) !important; border-color: var(--hearth) !important; }
-.theme-tabbar { background: var(--mist) !important; border-color: rgba(55, 67, 95, 0.2) !important; }
+#homeSessionInfo {
+color: var(--cedar);
+}

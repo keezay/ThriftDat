@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ThriftDat | QCU Student Marketplace</title>
+    <title>ThriftDat | Marketplace</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="tailwind-theme.js"></script>
 
-    <!-- Google Fonts: Outfit (Agrandir fallback) + Shrikhand (Candice fallback) -->
+    <!-- Google Fonts: Outfit (stand-in for Agrandir) and Shrikhand (stand-in for Candice) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Shrikhand&display=swap" rel="stylesheet">
@@ -21,16 +20,28 @@
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="style.css">
 
+    <script src="tailwind-theme.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900 pb-20 md:pb-0">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900 pb-20 md:pb-0">
+
+    <!-- ==================== SITE LINKS ==================== -->
+    <div class="sitebar">
+        <nav aria-label="Site">
+            <a href="index.html">Home</a>
+            <a href="marketplace.html" aria-current="page">Marketplace</a>
+            <a href="how-it-works.html">How it works</a>
+            <a href="about.html">About</a>
+            <a href="rules.html">Rules</a>
+        </nav>
+    </div>
 
     <!-- ==================== 1. STICKY TOP NAVIGATION BAR ==================== -->
-    <header class="theme-header sticky top-0 z-40 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
 
                 <!-- Brand Logo -->
-                <a href="#" onclick="resetAllFilters(); return false;" class="logo shrink-0" style="font-size:1.45rem" aria-label="ThriftDat"><span class="plaid"></span><span class="word">Thrift</span><span class="word">Dat!</span></a>
+                <a href="index.html" class="logo shrink-0" style="font-size:1.05rem" aria-label="ThriftDat home"><span class="plaid"></span><span class="word">Thrift</span><span class="word">Dat!</span></a>
 
                 <!-- Flexible Expand-on-Click Desktop & Tablet Search Bar -->
                 <div id="desktopSearchContainer" style="max-width: 170px;" class="hidden md:flex items-center flex-1 mx-2 search-bar-collapsible">
@@ -161,7 +172,7 @@
     </header>
 
     <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
-    <nav aria-label="Mobile Navigation" class="theme-tabbar md:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-area-pb">
+    <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-area-pb">
         <div class="grid grid-cols-5 items-center pt-1.5 px-1">
             <button
                 type="button"
@@ -220,9 +231,10 @@
 
     <!-- ==================== 2. HERO SECTION & REAL-TIME CIRCULAR STATS ==================== -->
     <section class="bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10 pointer-events-none">
-            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-blue-400 blur-3xl"></div>
-            <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-emerald-400 blur-3xl"></div>
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+            <span class="rings" style="width:340px;right:-120px;top:-150px"></span>
+            <span class="rings" style="width:260px;left:-120px;bottom:-130px"></span>
+            <span class="star" style="--s:34px;--c:#e1caa6;left:46%;top:14%"></span>
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-11 relative z-10">
@@ -236,7 +248,7 @@
                     </div>
                     <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
                         Pass it forward on campus. <br class="hidden sm:inline">
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-emerald-300">Buy, Sell, or Donate</span> school gear.
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-300">Buy, Sell, or Donate</span> school gear.
                     </h1>
                     <p class="text-slate-300 text-xs sm:text-base mt-2.5 sm:mt-3 leading-relaxed">
                         Connect directly with verified fellow students to find affordable textbooks, lab tools, uniforms, and free study supplies—no shipping fees, just quick meetups around campus.
@@ -373,15 +385,16 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">T</div>
-                <span class="font-semibold text-slate-700">ThriftDat</span>
-                <span>• Student-to-Student Sustainability Initiative</span>
-            </div>
-            <p>Tip: Always meet in well-lit, public campus spots like the Library Lobby or Main Gate.</p>
-        </div>
+    <footer class="foot" style="margin-top:3rem">
+        <nav aria-label="Footer">
+            <a href="index.html">Home</a>
+            <a href="marketplace.html">Marketplace</a>
+            <a href="how-it-works.html">How it works</a>
+            <a href="about.html">About</a>
+            <a href="rules.html">Rules</a>
+        </nav>
+        <p>ThriftDat is made for QCU students.</p>
+        <p>Tip: Always meet in well-lit, public campus spots like the Library Lobby or Main Gate.</p>
     </footer>
 
     <!-- ==================== 4. '+ POST NEW ITEM' MODAL ==================== -->

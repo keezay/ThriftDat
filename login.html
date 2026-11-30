@@ -9,7 +9,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="tailwind-theme.js"></script>
 
-    <!-- Google Fonts: Outfit (Agrandir fallback) + Shrikhand (Candice fallback) -->
+    <!-- Google Fonts: Outfit (stand-in for Agrandir) and Shrikhand (stand-in for Candice) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Shrikhand&display=swap" rel="stylesheet">
@@ -18,16 +18,37 @@
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+<header class="topbar">
+  <a class="logo" href="index.html" aria-label="ThriftDat home"><span class="plaid"></span><span class="word">Thrift</span><span class="word">Dat!</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="marketplace.html">Marketplace</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="about.html">About</a>
+    <a href="rules.html">Rules</a>
+  </nav>
+  <div class="actions">
+    <a class="btn btn-outline" href="login.html">Log in</a>
+    <a class="btn btn-primary" href="register.html">Sign up</a>
+  </div>
+</header>
 
     <div class="classic-auth-shell">
+        <div class="deco" aria-hidden="true">
+            <span class="rings" style="width:360px;left:-190px;top:-110px"></span>
+            <span class="rings" style="width:320px;right:-170px;bottom:-130px"></span>
+            <span class="dots" style="right:6%;top:8%;width:210px;height:150px;transform:scaleX(-1)"></span>
+            <span class="star" style="--s:44px;left:13%;bottom:16%"></span>
+            <span class="star" style="--s:26px;--c:var(--crow);right:15%;top:34%"></span>
+        </div>
         <div class="classic-card">
             <nav class="classic-nav">
                 <a href="login.html" class="active">Login</a>
                 <a href="register.html">Register</a>
             </nav>
 
-            <a href="index.html" class="logo md"  aria-label="ThriftDat"><span class="plaid"></span><span class="word">Thrift</span><span class="word">Dat!</span></a>
             <h1 class="text-2xl font-extrabold text-slate-900">Welcome Back!</h1>
             <p class="text-sm text-slate-500 mt-1 mb-6">Log in to your ThriftDat account.</p>
 
@@ -58,6 +79,18 @@
             </p>
         </div>
     </div>
+
+<footer class="foot">
+  <nav aria-label="Footer">
+    <a href="index.html">Home</a>
+    <a href="marketplace.html">Marketplace</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="about.html">About</a>
+    <a href="rules.html">Rules</a>
+  </nav>
+  <p>ThriftDat is made for QCU students.</p>
+  <p>Meet in busy, well-lit campus spots when you trade.</p>
+</footer>
 
     <div id="toastContainer" class="fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
