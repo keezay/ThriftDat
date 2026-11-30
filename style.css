@@ -1,5 +1,17 @@
-/* ... existing code ... /
-/ Smooth expand-on-click / shrink-on-blur search bar */
+body {
+font-family: 'Inter', sans-serif;
+}
+
+/* Hide horizontal scrollbar on category pill strip while preserving touch scroll */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+
+/* Smooth expand-on-click / shrink-on-blur search bar */
 .search-bar-collapsible {
 transition: max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 will-change: max-width;
@@ -26,9 +38,23 @@ font-size: 16px !important;
 }
 }
 
-/* Subtle modal entrance animation /
-/ ... existing code ... /
-/ Classic Auth & Home Layout */
+/* Subtle modal entrance animation */
+@keyframes slideUp {
+from {
+opacity: 0;
+transform: translateY(14px) scale(0.98);
+}
+to {
+opacity: 1;
+transform: translateY(0) scale(1);
+}
+}
+
+.animate-slide-up {
+animation: slideUp 0.22s ease-out forwards;
+}
+
+/* Classic Auth & Home Layout */
 .classic-auth-shell {
 min-height: 100dvh;
 display: flex;
@@ -78,7 +104,31 @@ padding: 0.55rem 0.75rem;
 border-radius: 0.75rem;
 transition: all 0.15s ease;
 }
-/* ... existing code ... /
+
+.classic-nav a:hover {
+background: #f1f5f9;
+color: #1e293b;
+}
+
+.classic-nav a.active {
+background: #eff6ff;
+color: #2563eb;
+}
+
+.classic-form-row {
+margin: 0.85rem auto;
+max-width: 365px;
+text-align: left;
+}
+
+.classic-form-row label {
+display: block;
+font-size: 0.8125rem;
+font-weight: 600;
+color: #334155;
+margin-bottom: 0.35rem;
+}
+
 .classic-form-row input {
 width: 100%;
 min-height: 44px;
@@ -89,7 +139,21 @@ border-radius: 0.75rem;
 outline: none;
 transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-/ ... existing code ... /
+
+.classic-form-row input:focus {
+border-color: #2563eb;
+box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.password-container {
+position: relative;
+width: 100%;
+}
+
+.password-container input {
+padding-right: 2.75rem;
+}
+
 .password-container button {
 position: absolute;
 right: 0.5rem;
@@ -106,4 +170,12 @@ align-items: center;
 justify-content: center;
 padding: 0.25rem;
 }
-/ ... existing code ... */
+
+.password-container button:hover {
+color: #1e293b;
+}
+
+.password-container svg {
+width: 18px;
+height: 18px;
+}
