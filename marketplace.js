@@ -469,9 +469,17 @@ function expandDesktopSearch() {
     const input = document.getElementById("searchInputDesktop");
     const icon = document.getElementById("desktopSearchIcon");
 
+    // Tuck secondary button text labels so the search bar has plenty of space to open wide
+    document.querySelectorAll("[data-nav-label]").forEach((label) => {
+        const defaultCls = label.getAttribute("data-default-display");
+        if (defaultCls) {
+            label.classList.remove(defaultCls);
+        }
+        label.classList.add("hidden");
+    });
+
     if (container) {
-        container.classList.remove("max-w-[175px]", "lg:max-w-[230px]", "mx-2", "lg:mx-3");
-        container.classList.add("max-w-2xl", "mx-3", "lg:mx-5");
+        container.style.maxWidth = "560px";
     }
     if (input) {
         input.placeholder = "Search textbooks, calculators, PE uniforms, cables...";
@@ -480,12 +488,6 @@ function expandDesktopSearch() {
         icon.classList.remove("text-slate-400");
         icon.classList.add("text-blue-600");
     }
-
-    // Temporarily tuck secondary button labels on medium/large screens so the search bar opens wide
-    document.querySelectorAll("[data-nav-label]").forEach((label) => {
-        label.classList.add("xl:inline");
-        label.classList.remove("md:inline", "lg:inline");
-    });
 }
 
 function shrinkDesktopSearch() {
@@ -494,8 +496,7 @@ function shrinkDesktopSearch() {
     const icon = document.getElementById("desktopSearchIcon");
 
     if (container) {
-        container.classList.remove("max-w-2xl", "mx-3", "lg:mx-5");
-        container.classList.add("max-w-[175px]", "lg:max-w-[230px]", "mx-2", "lg:mx-3");
+        container.style.maxWidth = "170px";
     }
     if (input) {
         input.placeholder = "Search items...";
@@ -505,14 +506,11 @@ function shrinkDesktopSearch() {
         icon.classList.add("text-slate-400");
     }
 
-    // Restore button labels when search bar shrinks back
+    // Restore original responsive text labels on the top buttons
     document.querySelectorAll("[data-nav-label]").forEach((label) => {
-        label.classList.remove("xl:inline");
-        const parentBtn = label.closest("button");
-        if (parentBtn && (parentBtn.id === "savedFilterBtn" || parentBtn.id === "myListingsFilterBtn")) {
-            label.classList.add("lg:inline");
-        } else {
-            label.classList.add("md:inline");
+        const defaultCls = label.getAttribute("data-default-display");
+        if (defaultCls) {
+            label.classList.add(defaultCls);
         }
     });
 }
