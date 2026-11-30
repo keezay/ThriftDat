@@ -141,7 +141,7 @@
                         class="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm shadow-md shadow-blue-600/20 transition-all cursor-pointer"
                     >
                         <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span>Post<span class="hidden xs:inline sm:inline"> Item</span></span>
+                        <span>Post<span class="hidden sm:inline"> Item</span></span>
                     </button>
 
                     <button
@@ -341,7 +341,60 @@
 
     <!-- ==================== 3. MARKETPLACE GRID SECTION ==================== -->
     <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Firestore Auth / Rules Status Banner -->
+        <div id="firestoreStatusBanner" class="hidden mb-6 p-4 rounded-2xl border border-amber-300 bg-amber-50/95 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-start sm:items-center gap-3">
+                <div id="firestoreBannerIcon" class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h4 id="firestoreBannerTitle" class="text-sm font-bold text-slate-900">Firestore Connection Notice</h4>
+                    <p id="firestoreBannerDesc" class="text-xs text-slate-600 mt-0.5">Checking live database connection...</p>
+                </div>
             </div>
+            <div id="firestoreBannerActions" class="flex items-center gap-2 shrink-0"></div>
+        </div>
+
+        <!-- Feed Header & Sort Toolbar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
+            <div>
+                <h2 id="gridHeading" class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">Campus Marketplace Feed</h2>
+                <p id="resultsCountText" class="text-xs sm:text-sm text-slate-500 mt-0.5">Loading campus listings...</p>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-auto w-full sm:w-auto">
+                <label for="sortSelect" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Sort by:</label>
+                <select 
+                    id="sortSelect" 
+                    onchange="handleSort(this.value)"
+                    class="flex-1 sm:flex-initial bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-blue-500 shadow-2xs cursor-pointer"
+                >
+                    <option value="newest">Newest Posted</option>
+                    <option value="free-first">Free / Donations First</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Responsive Listings Grid -->
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+            <!-- Cards injected via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-14 px-4 bg-white rounded-3xl border border-slate-200/80 shadow-2xs">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                <i data-lucide="search-x" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">No matching campus items found</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1">
+                Try clearing your search filter, switching categories, or posting the first listing in this section!
+            </p>
+            <button type="button" onclick="resetAllFilters()" class="mt-4 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">
+                Reset All Filters
+            </button>
         </div>
 
     </main>
@@ -376,14 +429,14 @@
                 </button>
             </div>
 
-            <form id="postItemForm" onsubmit="handlePostSubmit(event)" class="p-6 space-y-4">
+            <form id="postItemForm" onsubmit="handlePostSubmit(event)" class="p-5 sm:p-6 space-y-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Listing Type</label>
                     <div class="grid grid-cols-2 gap-3">
                         <label class="cursor-pointer">
                             <input type="radio" name="listingType" value="SELL" checked onchange="togglePriceInput()" class="peer sr-only">
                             <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 transition-all flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold">₱</div>
+                                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold shrink-0">₱</div>
                                 <div>
                                     <div class="text-sm font-bold text-slate-900">For Sale</div>
                                     <div class="text-[11px] text-slate-500">Set student price</div>
@@ -394,7 +447,7 @@
                         <label class="cursor-pointer">
                             <input type="radio" name="listingType" value="DONATE" onchange="togglePriceInput()" class="peer sr-only">
                             <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 transition-all flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                                     <i data-lucide="heart-handshake" class="w-4 h-4"></i>
                                 </div>
                                 <div>
@@ -545,7 +598,7 @@
                 </button>
             </div>
 
-            <div id="sellerInquiriesList" class="p-6 space-y-4">
+            <div id="sellerInquiriesList" class="p-5 sm:p-6 space-y-4">
                 <div class="text-center py-8">
                     <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300"></i>
                     <p class="text-sm text-slate-500 mt-3">Your received inquiries will appear here.</p>
@@ -572,7 +625,7 @@
                 </button>
             </div>
 
-            <div id="buyerInquiriesList" class="p-6 space-y-4">
+            <div id="buyerInquiriesList" class="p-5 sm:p-6 space-y-4">
                 <div class="text-center py-8">
                     <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300"></i>
                     <p class="text-sm text-slate-500 mt-3">Your sent inquiries will appear here.</p>
@@ -587,20 +640,20 @@
 
             <!-- Header -->
             <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 text-white shrink-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-purple-500/25 border border-purple-300/30 flex items-center justify-center text-purple-200">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-purple-500/25 border border-purple-300/30 flex items-center justify-center text-purple-200 shrink-0">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Admin Command Center</h2>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-base sm:text-xl font-extrabold tracking-tight truncate">Admin Command Center</h2>
                             <span class="px-2 py-0.5 rounded-full bg-purple-500/30 border border-purple-300/30 text-[10px] font-bold uppercase tracking-wider text-purple-200">Verified Admin</span>
                         </div>
-                        <p class="text-xs text-slate-300 mt-0.5">Moderate listings, manage QCU student accounts, and monitor campus inquiries</p>
+                        <p class="text-xs text-slate-300 mt-0.5 truncate">Moderate listings, manage QCU student accounts, and monitor campus inquiries</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                     <button
                         type="button"
                         onclick="refreshAdminPanelData()"
@@ -622,39 +675,39 @@
 
             <!-- 4 Executive KPI Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-slate-50 border-b border-slate-200 shrink-0">
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs">
+                <div class="bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200/90 shadow-2xs">
                     <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
                         <span>Total Listings</span>
                         <i data-lucide="package" class="w-4 h-4 text-blue-600"></i>
                     </div>
-                    <div id="adminKpiTotalListings" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div id="adminKpiTotalListings" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</div>
                     <div id="adminKpiListingBreakdown" class="text-[11px] text-slate-500 mt-0.5">0 active • 0 hidden</div>
                 </div>
 
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs">
+                <div class="bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200/90 shadow-2xs">
                     <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
                         <span>Hidden / Flagged</span>
                         <i data-lucide="eye-off" class="w-4 h-4 text-amber-600"></i>
                     </div>
-                    <div id="adminKpiHiddenListings" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+                    <div id="adminKpiHiddenListings" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">0</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">Moderated from public feed</div>
                 </div>
 
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs">
+                <div class="bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200/90 shadow-2xs">
                     <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
                         <span>QCU Students</span>
                         <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
                     </div>
-                    <div id="adminKpiUsers" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div id="adminKpiUsers" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">Registered campus accounts</div>
                 </div>
 
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs">
+                <div class="bg-white rounded-2xl p-3 sm:p-3.5 border border-slate-200/90 shadow-2xs">
                     <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
                         <span>Campus Inquiries</span>
                         <i data-lucide="messages-square" class="w-4 h-4 text-purple-600"></i>
                     </div>
-                    <div id="adminKpiInquiries" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div id="adminKpiInquiries" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</div>
                     <div id="adminKpiDeals" class="text-[11px] text-emerald-600 font-medium mt-0.5">0 completed deals</div>
                 </div>
             </div>
@@ -704,7 +757,7 @@
             </div>
 
             <!-- Scrollable Body Content -->
-            <div id="adminPanelContent" class="p-6 overflow-y-auto flex-1 min-h-0 space-y-3 bg-slate-50/50">
+            <div id="adminPanelContent" class="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 space-y-3 bg-slate-50/50">
                 <p class="text-slate-500 text-sm">Loading admin data...</p>
             </div>
 
@@ -719,11 +772,11 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
                 <div id="detailIconContainer" class="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shadow-lg"></div>
-                <div id="detailBadgesOverlay" class="absolute bottom-4 left-6 flex flex-wrap items-center gap-2"></div>
+                <div id="detailBadgesOverlay" class="absolute bottom-4 left-5 sm:left-6 flex flex-wrap items-center gap-2"></div>
             </div>
 
-            <div class="p-6">
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
                     <div>
                         <div class="flex items-center gap-2">
                             <span id="detailCategory" class="text-xs font-bold uppercase tracking-wider text-blue-600">Category</span>
@@ -740,11 +793,11 @@
 
                 <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <div id="detailSellerAvatar" class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold text-sm flex items-center justify-center">
+                        <div id="detailSellerAvatar" class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
                             JD
                         </div>
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span id="detailSellerName" class="text-sm font-bold text-slate-900">Student Name</span>
                                 <span id="detailSellerSection" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-bold">BSIT 3-A</span>
                             </div>
@@ -771,13 +824,13 @@
                 <div id="detailSellerControls" class="hidden mt-4 p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200"></div>
 
                 <div class="mt-6 pt-5 border-t border-slate-200">
-                    <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center justify-between mb-3 gap-2">
                         <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                            <i data-lucide="message-square" class="w-4 h-4 text-blue-600"></i>
+                            <i data-lucide="message-square" class="w-4 h-4 text-blue-600 shrink-0"></i>
                             <span id="chatSectionTitle">Send Inquiry &amp; Arrange Campus Meetup</span>
                         </h4>
-                        <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Direct to Seller
+                        <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Direct
                         </span>
                     </div>
 
@@ -791,12 +844,12 @@
                             id="chatInput" 
                             required
                             placeholder="Ask about availability or propose a meetup time..." 
-                            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 text-sm outline-none transition-all"
+                            class="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 text-sm outline-none transition-all"
                         >
                         <button 
                             type="submit" 
                             id="chatSubmitBtn"
-                            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                            class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
                         >
                             <span>Send</span>
                             <i data-lucide="send" class="w-3.5 h-3.5"></i>
@@ -841,7 +894,7 @@
                 </button>
             </div>
 
-            <div class="p-6 space-y-5">
+            <div class="p-5 sm:p-6 space-y-5">
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Required Firestore Security Rules</span>
