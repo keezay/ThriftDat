@@ -60,33 +60,35 @@
                 </a>
 
                 <!-- Desktop & Tablet Search Bar -->
-                <div class="hidden md:flex flex-1 max-w-lg mx-4">
+                <div id="desktopSearchContainer" class="hidden md:flex items-center flex-1 max-w-[175px] lg:max-w-[230px] mx-2 lg:mx-3 transition-all duration-300 ease-out">
                     <div class="relative w-full">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <i data-lucide="search" id="desktopSearchIcon" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200"></i>
                         <input 
                             type="text" 
                             id="searchInputDesktop" 
+                            onfocus="expandDesktopSearch()"
+                            onblur="shrinkDesktopSearch()"
                             oninput="handleSearch(this.value)"
-                            placeholder="Search textbooks, calculators, PE uniforms, cables..." 
-                            class="w-full pl-10 pr-4 py-2 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-blue-500 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all shadow-inner"
+                            placeholder="Search items..." 
+                            class="w-full pl-10 pr-8 py-2 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all duration-300 ease-out shadow-inner focus:shadow-md"
                         >
-                        <button type="button" id="clearSearchDesktop" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <button type="button" id="clearSearchDesktop" onmousedown="event.preventDefault()" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
                             <i data-lucide="x-circle" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </div>
 
                 <!-- Right Actions -->
-                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <button 
                         type="button"
                         onclick="toggleSavedFilter()" 
                         id="savedFilterBtn"
                         title="View Saved Items"
-                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                     >
                         <i data-lucide="bookmark" class="w-4 h-4"></i>
-                        <span class="hidden lg:inline">Saved</span>
+                        <span data-nav-label class="hidden lg:inline">Saved</span>
                         <span id="savedCountBadge" class="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-100 text-slate-700">0</span>
                     </button>
 
@@ -95,30 +97,30 @@
                         onclick="toggleMyListingsFilter()" 
                         id="myListingsFilterBtn"
                         title="Manage Your Posted Listings (Sold / Unlisted)"
-                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                     >
                         <i data-lucide="tag" class="w-4 h-4 text-indigo-600"></i>
-                        <span class="hidden lg:inline">My Listings</span>
+                        <span data-nav-label class="hidden lg:inline">My Listings</span>
                     </button>
 
                     <button 
                         type="button"
                         onclick="openSellerInquiriesModal()" 
                         title="Inquiries received on your listings"
-                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                     >
                         <i data-lucide="messages-square" class="w-4 h-4 text-blue-600"></i>
-                        <span class="hidden md:inline">My Inquiries</span>
+                        <span data-nav-label class="hidden md:inline">My Inquiries</span>
                     </button>
 
                     <button 
                         type="button"
                         onclick="openBuyerInquiriesModal()" 
                         title="Inquiries you sent to sellers"
-                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                     >
                         <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
-                        <span class="hidden md:inline">Sent Inquiries</span>
+                        <span data-nav-label class="hidden md:inline">Sent Inquiries</span>
                     </button>
 
                     <!-- Admin Panel Button -->
@@ -163,9 +165,9 @@
                         id="searchInputMobile" 
                         oninput="handleSearch(this.value)"
                         placeholder="Search campus items, books, gear..." 
-                        class="w-full pl-10 pr-9 py-2 bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all"
+                        class="w-full pl-10 pr-9 py-1.5 focus:py-2.5 bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all duration-300 ease-out focus:shadow-md"
                     >
-                    <button type="button" id="clearSearchMobile" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    <button type="button" id="clearSearchMobile" onmousedown="event.preventDefault()" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                         <i data-lucide="x-circle" class="w-4 h-4"></i>
                     </button>
                 </div>
