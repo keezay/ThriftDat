@@ -1,0 +1,70 @@
+/* ThriftDat theme tokens and shared pieces (palette, logo, buttons, ring motif, mobile tab bar) */
+:root{
+  --crow:#1e0912;
+  --cedar:#2b2034;
+  --diplomatic:#37435f;
+  --winter:#f5ecd1;
+  --hearth:#e1caa6;
+  --wharf:#74838a;
+  --mist:#c8d1d9;
+  --paper:#fbf7ea;
+  --font-body:"Agrandir","Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-logo:"Candice","Shrikhand","Pacifico",cursive;
+}
+
+/* Fonts from the design file. These only apply if the fonts are installed on the device.
+   To ship the real files, add url("fonts/....woff2") sources (check the font licenses first). */
+@font-face{font-family:"Agrandir";src:local("Agrandir"),local("Agrandir Regular");font-weight:400}
+@font-face{font-family:"Agrandir";src:local("Agrandir Medium");font-weight:500}
+@font-face{font-family:"Agrandir";src:local("Agrandir Bold");font-weight:700}
+@font-face{font-family:"Candice";src:local("Candice"),local("Candice Com"),local("CandiceCom-Regular")}
+
+/* Wordmark: cream script with a dark outline over a gingham oval */
+.logo{position:relative;display:inline-block;isolation:isolate;padding:.1em .35em .1em .1em;
+  font-family:var(--font-logo);line-height:.92;text-decoration:none;color:var(--winter)}
+.logo .plaid{position:absolute;inset:-4% -2% -2% 10%;z-index:-1;border-radius:50%;transform:rotate(-12deg);
+  border:1px solid var(--crow);
+  background:
+    repeating-linear-gradient(0deg,rgba(55,67,95,.6) 0 .3em,transparent .3em .6em),
+    repeating-linear-gradient(90deg,rgba(55,67,95,.6) 0 .3em,transparent .3em .6em),
+    var(--mist)}
+.logo .word{display:block;-webkit-text-stroke:.1em var(--crow);paint-order:stroke fill;text-shadow:.04em .05em 0 var(--crow)}
+.logo .word + .word{margin-left:.85em}
+.logo.big::before,.logo.big::after{content:"\2726";position:absolute;color:var(--crow);-webkit-text-stroke:0;text-shadow:none;font-size:.4em}
+.logo.big::before{left:-.1em;bottom:.1em}
+.logo.big::after{right:-.1em;top:-.05em}
+
+/* Buttons (shapes follow the Toggle/Buttons card in the design file) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem 1.5rem;border-radius:999px;
+  border:2px solid transparent;font:600 .95rem/1.2 var(--font-body);text-decoration:none;cursor:pointer;
+  transition:transform .15s ease,background-color .15s ease,color .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid var(--crow);outline-offset:3px}
+.btn-primary{background:var(--diplomatic);color:var(--winter)}
+.btn-primary:hover{background:var(--cedar)}
+.btn-outline{border-color:var(--diplomatic);color:var(--diplomatic);background:transparent}
+.btn-outline:hover{background:var(--diplomatic);color:var(--winter)}
+.btn-warm{background:var(--hearth);color:var(--crow)}
+.btn-warm:hover{background:#d6bb92}
+.btn-dark{background:var(--crow);color:var(--winter)}
+
+/* Ring, dot, and star motif from the banner and UX sample */
+.rings{position:absolute;border-radius:50%;aspect-ratio:1;pointer-events:none;
+  background:radial-gradient(circle,var(--hearth) 0 17%,var(--winter) 17% 29%,var(--crow) 29% 37%,var(--wharf) 37% 51%,var(--cedar) 51% 61%,var(--diplomatic) 61% 100%)}
+.dots{position:absolute;pointer-events:none;background-image:radial-gradient(var(--diplomatic) 1.5px,transparent 1.8px);
+  background-size:11px 11px;-webkit-mask-image:linear-gradient(135deg,#000,transparent 75%);mask-image:linear-gradient(135deg,#000,transparent 75%)}
+.star{position:absolute;pointer-events:none;width:var(--s,48px);aspect-ratio:1;background:var(--c,var(--diplomatic));
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+
+/* Bottom tab bar on phones (account, post, marketplace), like the UX sample */
+.tabbar{display:none}
+@media (max-width:720px){
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;justify-content:space-around;align-items:center;
+    padding:.55rem 1rem calc(.55rem + env(safe-area-inset-bottom));background:var(--mist);border-top:1px solid rgba(55,67,95,.2)}
+  .tabbar a{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;color:var(--diplomatic)}
+  .tabbar a:focus-visible{outline:3px solid var(--crow);outline-offset:2px}
+  .tabbar .plus{border:2px solid var(--diplomatic)}
+  .tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
