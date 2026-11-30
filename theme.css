@@ -19,16 +19,25 @@ body{margin:0;min-height:100vh;font-family:var(--font-body);color:var(--cedar);l
   background:linear-gradient(180deg,#f0e8cf 0%,#deded5 42%,var(--mist) 100%)}
 
 /* Wordmark: cream script with a dark outline over a gingham oval */
-.logo{position:relative;display:inline-block;isolation:isolate;padding:.1em .35em .1em .1em;
-  font-family:var(--font-logo);line-height:.92;text-decoration:none;color:var(--winter)}
-.logo .plaid{position:absolute;inset:-4% -2% -2% 10%;z-index:-1;border-radius:50%;transform:rotate(-12deg);border:1px solid var(--crow);
-  background:repeating-linear-gradient(0deg,rgba(55,67,95,.6) 0 .3em,transparent .3em .6em),
-             repeating-linear-gradient(90deg,rgba(55,67,95,.6) 0 .3em,transparent .3em .6em),var(--mist)}
-.logo .word{display:block;-webkit-text-stroke:.1em var(--crow);paint-order:stroke fill;text-shadow:.04em .05em 0 var(--crow)}
-.logo .word + .word{margin-left:.85em}
-.logo.big::before,.logo.big::after{content:"\2726";position:absolute;color:var(--crow);-webkit-text-stroke:0;text-shadow:none;font-size:.4em}
-.logo.big::before{left:-.1em;bottom:.1em}
-.logo.big::after{right:-.1em;top:-.05em}
+.logo .word {
+  position: relative;
+  z-index: 1;
+  display: block;
+  -webkit-text-stroke: .1em var(--crow);
+  paint-order: stroke fill;
+  text-shadow: .04em .05em 0 var(--crow);
+}
+
+.logo .plaid::before {
+  content: "";
+  position: absolute;
+  /* Slightly larger & offset to match the sweeping orbit line in the logo */
+  inset: -10% -5% -8% -4%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(30, 9, 18, 0.75);
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
 
 /* Buttons (shapes follow the Toggle/Buttons card in the design file) */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem 1.5rem;border-radius:999px;border:2px solid transparent;
