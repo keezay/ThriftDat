@@ -1,0 +1,199 @@
+body {
+font-family: var(--font-body);
+background: var(--paper);
+color: var(--crow);
+}
+
+/* Hide horizontal scrollbar on category pill strip while preserving touch scroll */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+
+/* Smooth expand-on-click / shrink-on-blur search bar */
+.search-bar-collapsible {
+transition: max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+will-change: max-width;
+}
+
+/* Mobile-first touch & safe-area ergonomics */
+html {
+-webkit-tap-highlight-color: transparent;
+scroll-behavior: smooth;
+}
+
+button, a, select {
+touch-action: manipulation;
+}
+
+.safe-area-pb {
+padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Prevent iOS Safari automatic zoom when focusing inputs smaller than 16px */
+@media (max-width: 767px) {
+input, select, textarea {
+font-size: 16px !important;
+}
+}
+
+/* Subtle modal entrance animation */
+@keyframes slideUp {
+from {
+opacity: 0;
+transform: translateY(14px) scale(0.98);
+}
+to {
+opacity: 1;
+transform: translateY(0) scale(1);
+}
+}
+
+.animate-slide-up {
+animation: slideUp 0.22s ease-out forwards;
+}
+
+/* Classic Auth & Home Layout */
+.classic-auth-shell {
+min-height: 100dvh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 1rem;
+background:
+radial-gradient(var(--diplomatic) 1.2px, transparent 1.6px) 0 0 / 11px 11px,
+linear-gradient(180deg, var(--winter) 0%, var(--mist) 55%, #8d97b3 100%);
+background-blend-mode: soft-light, normal;
+}
+
+.classic-card {
+width: 100%;
+max-width: 440px;
+background: var(--paper);
+border: 2px solid var(--crow);
+border-radius: 1.75rem;
+padding: 1.75rem 1.25rem;
+box-shadow: 6px 6px 0 var(--diplomatic);
+text-align: center;
+}
+
+@media (min-width: 640px) {
+.classic-auth-shell {
+padding: 1.5rem;
+}
+.classic-card {
+padding: 2rem 1.75rem;
+}
+}
+
+.classic-nav {
+display: flex;
+justify-content: center;
+gap: 0.75rem;
+margin-bottom: 1.25rem;
+padding-bottom: 0.75rem;
+border-bottom: 1px solid var(--hearth);
+}
+
+.classic-nav a {
+flex: 1;
+max-width: 130px;
+font-size: 0.875rem;
+font-weight: 600;
+color: var(--wharf);
+text-decoration: none;
+padding: 0.55rem 0.75rem;
+border-radius: 999px;
+transition: all 0.15s ease;
+}
+
+.classic-nav a:hover {
+background: var(--winter);
+color: var(--crow);
+}
+
+.classic-nav a.active {
+background: var(--diplomatic);
+color: var(--winter);
+}
+
+.classic-form-row {
+margin: 0.85rem auto;
+max-width: 365px;
+text-align: left;
+}
+
+.classic-form-row label {
+display: block;
+font-size: 0.8125rem;
+font-weight: 600;
+color: var(--cedar);
+margin-bottom: 0.35rem;
+}
+
+.classic-form-row input {
+width: 100%;
+min-height: 44px;
+padding: 0.625rem 0.875rem;
+font-size: 0.9375rem;
+border: 1.5px solid var(--hearth);
+background: #fff;
+border-radius: 999px;
+outline: none;
+transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.classic-form-row input:focus {
+border-color: var(--diplomatic);
+box-shadow: 0 0 0 3px rgba(55, 67, 95, 0.2);
+}
+
+.password-container {
+position: relative;
+width: 100%;
+}
+
+.password-container input {
+padding-right: 2.75rem;
+}
+
+.password-container button {
+position: absolute;
+right: 0.5rem;
+top: 50%;
+transform: translateY(-50%);
+min-width: 36px;
+min-height: 36px;
+background: transparent;
+border: none;
+color: var(--wharf);
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 0.25rem;
+}
+
+.password-container button:hover {
+color: var(--crow);
+}
+
+.password-container svg {
+width: 18px;
+height: 18px;
+}
+
+/* Pill buttons on auth pages (Tailwind blue is remapped to Diplomatic) */
+.classic-card button[type="submit"] { border-radius: 999px !important; }
+
+/* Logo sizing helpers */
+.classic-card .logo { margin: 0.25rem auto 1rem; }
+.logo.md { font-size: 2.1rem; }
+.logo.lg { font-size: 2.9rem; }
+
+/* Marketplace chrome */
+.theme-header { background: rgba(251, 247, 234, 0.94) !important; border-color: var(--hearth) !important; }
+.theme-tabbar { background: var(--mist) !important; border-color: rgba(55, 67, 95, 0.2) !important; }
