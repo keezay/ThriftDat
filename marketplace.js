@@ -8,6 +8,8 @@ import {
     loadBuyerInquiries,
     replyToInquiry,
     updateInquiryStatus,
+    markListingSold,
+    unlistListing,
     deleteListing,
     moderateListing,
     fetchAdminDashboardData,
@@ -91,6 +93,7 @@ let state = {
     selectedCategory: "All",
     typeFilter: "ALL",
     onlySaved: false,
+    onlyMyListings: false,
     sortBy: "newest",
     activeItemId: null,
     isAdminUser: false
@@ -177,8 +180,9 @@ function formatPesoSaved(amount) {
 }
 
 function updateRealtimeStatsUI() {
-    const visibleListings = liveStatsState.listings.filter((l) => l.isHidden !== true);
-    const totalItemsRehomed = visibleListings.length + liveStatsState.completedInquiriesCount;
+    const visibleListings = liveStatsState.listings.filter((l) => l.isHidden !== true && l.isUnlisted !== true);
+    const soldListings = liveStatsState.listings.filter((l) => l.isHidden !== true && l.isSold === true);
+    const totalItemsRehomed = visibleListings.length + soldListings.length + liveStatsState.completedInquiriesCount;
 
     let totalSaved = 0;
     visibleListings.forEach((item) => {
@@ -332,7 +336,6 @@ onAuthStateChanged(auth, async (user) => {
 
         liveStatsState.unsubscribeAll = subscribeToMarketplaceData({
             user,
-            isAdmin,
             onListingsUpdate: (rawListings) => {
                 liveStatsState.listings = rawListings;
                 applyFirestoreListings(rawListings);
@@ -463,6 +466,14 @@ function clearSearch() {
 
 function toggleSavedFilter() {
     state.onlySaved = !state.onlySaved;
+    if (state.onlySaved && state.onlyMyListings) {
+        state.onlyMyListings = false;
+        const myBtn = document.getElementById("myListingsFilterBtn");
+        if (myBtn) {
+            myBtn.classList.add("bg-white", "text-slate-600", "border-slate-200");
+            myBtn.classList.remove("bg-indigo-50", "text-indigo-700", "border-indigo-300");
+        }
+    }
     const btn = document.getElementById("savedFilterBtn");
     if (state.onlySaved) {
         btn.classList.remove("bg-white", "text-slate-600", "border-slate-200");
@@ -470,6 +481,33 @@ function toggleSavedFilter() {
     } else {
         btn.classList.add("bg-white", "text-slate-600", "border-slate-200");
         btn.classList.remove("bg-amber-50", "text-amber-700", "border-amber-300");
+    }
+    renderMarketplace();
+}
+
+function toggleMyListingsFilter() {
+    if (!auth.currentUser) {
+        showToast("Please log in to manage your posted listings.", "error");
+        return;
+    }
+    state.onlyMyListings = !state.onlyMyListings;
+    if (state.onlyMyListings && state.onlySaved) {
+        state.onlySaved = false;
+        const savedBtn = document.getElementById("savedFilterBtn");
+        if (savedBtn) {
+            savedBtn.classList.add("bg-white", "text-slate-600", "border-slate-200");
+            savedBtn.classList.remove("bg-amber-50", "text-amber-700", "border-amber-300");
+        }
+    }
+    const btn = document.getElementById("myListingsFilterBtn");
+    if (btn) {
+        if (state.onlyMyListings) {
+            btn.classList.remove("bg-white", "text-slate-600", "border-slate-200");
+            btn.classList.add("bg-indigo-50", "text-indigo-700", "border-indigo-300");
+        } else {
+            btn.classList.add("bg-white", "text-slate-600", "border-slate-200");
+            btn.classList.remove("bg-indigo-50", "text-indigo-700", "border-indigo-300");
+        }
     }
     renderMarketplace();
 }
@@ -484,6 +522,7 @@ function resetAllFilters() {
     state.selectedCategory = "All";
     state.typeFilter = "ALL";
     state.onlySaved = false;
+    state.onlyMyListings = false;
     state.sortBy = "newest";
 
     document.getElementById("searchInputDesktop").value = "";
@@ -495,6 +534,12 @@ function resetAllFilters() {
     const savedBtn = document.getElementById("savedFilterBtn");
     savedBtn.classList.add("bg-white", "text-slate-600", "border-slate-200");
     savedBtn.classList.remove("bg-amber-50", "text-amber-700", "border-amber-300");
+
+    const myListingsBtn = document.getElementById("myListingsFilterBtn");
+    if (myListingsBtn) {
+        myListingsBtn.classList.add("bg-white", "text-slate-600", "border-slate-200");
+        myListingsBtn.classList.remove("bg-indigo-50", "text-indigo-700", "border-indigo-300");
+    }
 
     syncTypeTabs();
     renderCategoryPills();
@@ -511,6 +556,15 @@ function renderMarketplace() {
 
     let filtered = items.filter((item) => {
         if (item.isHidden === true) return false;
+
+        const isOwner = Boolean(auth.currentUser && item.ownerUid && auth.currentUser.uid === item.ownerUid);
+
+        if (state.onlyMyListings) {
+            if (!isOwner) return false;
+        } else {
+            if (item.isUnlisted === true) return false;
+        }
+
         if (state.onlySaved && !item.saved) return false;
 
         if (state.typeFilter === "SELL" && item.type !== "SELL") return false;
@@ -538,9 +592,9 @@ function renderMarketplace() {
         filtered.sort((a, b) => (a.type === "DONATE" ? -1 : 1) - (b.type === "DONATE" ? -1 : 1));
     } else {
         filtered.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-    }
-
-    if (state.onlySaved) {
+    if (state.onlyMyListings) {
+        heading.textContent = "My Posted Listings";
+    } else if (state.onlySaved) {
         heading.textContent = "Your Saved Campus Items";
     } else if (state.typeFilter === "DONATE") {
         heading.textContent = "Free & Donated Student Gear";
@@ -562,8 +616,15 @@ function renderMarketplace() {
 
     grid.innerHTML = filtered.map((item) => {
         const isDonate = item.type === "DONATE";
+        const isSold = item.isSold === true;
+        const isUnlisted = item.isUnlisted === true;
+        const isOwner = Boolean(auth.currentUser && item.ownerUid && auth.currentUser.uid === item.ownerUid);
         const postedLabel = formatTimeAgo(item.createdAtMs || Date.now());
-        const priceBadge = isDonate
+        const priceBadge = isSold
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold shadow-sm">
+                 <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> ${isDonate ? "CLAIMED" : "SOLD"}
+               </span>`
+            : isDonate
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-xs font-extrabold shadow-sm">
                  <i data-lucide="gift" class="w-3.5 h-3.5"></i> FREE / DONATE
                </span>`
@@ -578,18 +639,76 @@ function renderMarketplace() {
         };
         const condClass = conditionColors[item.condition] || "bg-slate-100 text-slate-700";
 
-        const actionLabel = item.claimed
+        const actionLabel = isSold
+            ? (isDonate ? "Already Claimed" : "Sold Out")
+            : item.claimed
             ? (isDonate ? "Claim Requested" : "Inquiry Sent")
             : (isDonate ? "Claim Free Item" : "Message Seller");
 
-        const actionBtnStyle = item.claimed
+        const actionBtnStyle = isSold
+            ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+            : item.claimed
             ? "bg-slate-100 text-slate-600 border border-slate-200"
             : (isDonate
                 ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20"
                 : "bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20");
 
+        const cardActionsHtml = isOwner
+            ? `
+                <div class="flex items-center gap-1.5">
+                    <button 
+                        type="button"
+                        onclick="event.stopPropagation(); handleToggleListingSold('${escapeInquiryText(item.id)}', ${!isSold})"
+                        class="flex-1 py-2 px-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                            isSold
+                                ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"
+                                : "bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                        }"
+                    >
+                        <i data-lucide="${isSold ? 'rotate-ccw' : 'check-circle-2'}" class="w-3.5 h-3.5"></i>
+                        <span>${isSold ? "Mark Available" : (isDonate ? "Mark Claimed" : "Mark as Sold")}</span>
+                    </button>
+
+                    <button 
+                        type="button"
+                        onclick="event.stopPropagation(); handleUnlistListing('${escapeInquiryText(item.id)}', ${!isUnlisted})"
+                        title="${isUnlisted ? 'Relist Item to Marketplace' : 'Unlist Item from Marketplace'}"
+                        class="py-2 px-2.5 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer ${
+                            isUnlisted
+                                ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"
+                                : "bg-white border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
+                        }"
+                    >
+                        <i data-lucide="${isUnlisted ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+                        <span>${isUnlisted ? "Relist" : "Unlist"}</span>
+                    </button>
+                </div>
+            `
+            : `
+                <div class="flex items-center gap-2">
+                    <button 
+                        type="button"
+                        ${isSold ? "disabled" : ""}
+                        onclick="event.stopPropagation(); openDetailModal('${escapeInquiryText(item.id)}')"
+                        class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${actionBtnStyle}"
+                    >
+                        <i data-lucide="${isSold ? 'lock' : (item.claimed ? 'check' : (isDonate ? 'hand-heart' : 'message-circle'))}" class="w-3.5 h-3.5"></i>
+                        <span>${actionLabel}</span>
+                    </button>
+
+                    <button 
+                        type="button"
+                        onclick="event.stopPropagation(); toggleSaveItem('${escapeInquiryText(item.id)}')"
+                        title="${item.saved ? 'Remove from Saved' : 'Save Item'}"
+                        class="p-2 rounded-xl border transition-colors cursor-pointer ${item.saved ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-50'}"
+                    >
+                        <i data-lucide="bookmark" class="w-4 h-4 ${item.saved ? 'fill-amber-500' : ''}"></i>
+                    </button>
+                </div>
+            `;
+
         return `
-            <article onclick="openDetailModal('${escapeInquiryText(item.id)}')" class="group bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col overflow-hidden cursor-pointer">
+            <article onclick="openDetailModal('${escapeInquiryText(item.id)}')" class="group bg-white rounded-2xl border ${isUnlisted ? 'border-amber-300' : 'border-slate-200/90'} hover:border-blue-300 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col overflow-hidden cursor-pointer ${isSold ? 'opacity-90' : ''}">
                 
                 <div class="relative h-40 bg-gradient-to-br ${item.gradient} p-4 flex flex-col justify-between overflow-hidden">
                     <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
@@ -607,10 +726,11 @@ function renderMarketplace() {
                         </div>
                     </div>
 
-                    <div class="z-10 flex items-center justify-between">
+                    <div class="z-10 flex items-center justify-between gap-2">
                         <span class="text-[11px] font-semibold text-white/95 tracking-wide truncate">
                             ${escapeInquiryText(item.category)}
                         </span>
+                        ${isUnlisted ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 text-[10px] font-extrabold uppercase">Unlisted</span>` : ""}
                     </div>
                 </div>
 
@@ -641,32 +761,14 @@ function renderMarketplace() {
                                 <div class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0">
                                     ${getInitials(item.seller)}
                                 </div>
-                                <span class="text-xs font-semibold text-slate-700 truncate">${escapeInquiryText(item.seller)}</span>
+                                <span class="text-xs font-semibold text-slate-700 truncate">${escapeInquiryText(item.seller)} ${isOwner ? "(You)" : ""}</span>
                             </div>
                             <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">
                                 ${escapeInquiryText(item.section)}
                             </span>
                         </div>
 
-                        <div class="flex items-center gap-2">
-                            <button 
-                                type="button"
-                                onclick="event.stopPropagation(); openDetailModal('${escapeInquiryText(item.id)}')"
-                                class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${actionBtnStyle}"
-                            >
-                                <i data-lucide="${item.claimed ? 'check' : (isDonate ? 'hand-heart' : 'message-circle')}" class="w-3.5 h-3.5"></i>
-                                <span>${actionLabel}</span>
-                            </button>
-
-                            <button 
-                                type="button"
-                                onclick="event.stopPropagation(); toggleSaveItem('${escapeInquiryText(item.id)}')"
-                                title="${item.saved ? 'Remove from Saved' : 'Save Item'}"
-                                class="p-2 rounded-xl border transition-colors cursor-pointer ${item.saved ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-50'}"
-                            >
-                                <i data-lucide="bookmark" class="w-4 h-4 ${item.saved ? 'fill-amber-500' : ''}"></i>
-                            </button>
-                        </div>
+                        ${cardActionsHtml}
                     </div>
                 </div>
             </article>
@@ -806,6 +908,60 @@ async function handlePostSubmit(event) {
         showToast(error.message || "Unable to post listing. Please log in first.", "error");
     } finally {
         submitBtn.disabled = false;
+    }
+}
+
+// Seller actions: Mark as Sold / Available, Unlist / Relist, or Permanently Delete
+async function handleToggleListingSold(listingId, nextSoldState) {
+    try {
+        await markListingSold(listingId, nextSoldState);
+        showToast(nextSoldState ? "Listing marked as Sold!" : "Listing marked as Available again.");
+        if (String(state.activeItemId) === String(listingId)) {
+            closeDetailModal();
+        }
+    } catch (error) {
+        console.error("Error updating sold status:", error);
+        showToast(error.message || "Unable to update listing status.", "error");
+    }
+}
+
+async function handleUnlistListing(listingId, nextUnlistedState) {
+    const confirmed = await showCustomConfirm(
+        nextUnlistedState ? "Unlist Item" : "Relist Item",
+        nextUnlistedState
+            ? "Unlist this item from the public campus feed? You can still view or relist it anytime under My Listings."
+            : "Make this item visible again in the public campus marketplace?"
+    );
+    if (!confirmed) return;
+
+    try {
+        await unlistListing(listingId, nextUnlistedState);
+        showToast(nextUnlistedState ? "Item unlisted from the marketplace." : "Item relisted to the marketplace!");
+        if (String(state.activeItemId) === String(listingId)) {
+            closeDetailModal();
+        }
+    } catch (error) {
+        console.error("Error unlisting item:", error);
+        showToast(error.message || "Unable to unlist item.", "error");
+    }
+}
+
+async function handleOwnerDeleteListing(listingId) {
+    const confirmed = await showCustomConfirm(
+        "Delete Listing Permanently",
+        "Are you sure you want to permanently delete this listing? This cannot be undone."
+    );
+    if (!confirmed) return;
+
+    try {
+        await deleteListing(listingId);
+        showToast("Listing deleted permanently.");
+        if (String(state.activeItemId) === String(listingId)) {
+            closeDetailModal();
+        }
+    } catch (error) {
+        console.error("Error deleting listing:", error);
+        showToast(error.message || "Unable to delete listing.", "error");
     }
 }
 
@@ -1197,49 +1353,32 @@ function renderAdminTabContent() {
                             <span>Condition: <strong class="text-slate-700">${escapeInquiryText(item.condition || "Good")}</strong></span>
                             <span>Meetup: <strong class="text-slate-700">${escapeInquiryText(item.meetup || "Campus")}</strong></span>
                         </div>
-
-                        ${isHidden && item.moderationNote ? `
-                            <div class="mt-1.5 px-3 py-1.5 rounded-xl bg-amber-100/70 text-amber-900 text-xs">
-                                <strong>Moderation Note:</strong> ${escapeInquiryText(item.moderationNote)}
-                            </div>
-                        ` : ""}
                     </div>
 
-                    <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2 shrink-0">
-                        ${!isHidden ? `
-                            <input
-                                type="text"
-                                id="modNote-${escapeInquiryText(item.id)}"
-                                placeholder="Optional hide reason..."
-                                class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-amber-500 w-full sm:w-48"
-                            >
-                        ` : ""}
-
-                        <div class="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onclick="inspectAdminListing('${escapeInquiryText(item.id)}')"
-                                class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
-                            >
-                                Inspect
-                            </button>
-                            <button
-                                type="button"
-                                onclick="toggleAdminListingVisibility('${escapeInquiryText(item.id)}', ${!isHidden})"
-                                class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold transition-colors cursor-pointer ${
-                                    isHidden ? "bg-emerald-600 hover:bg-emerald-700" : "bg-amber-500 hover:bg-amber-600"
-                                }"
-                            >
-                                ${isHidden ? "Restore Listing" : "Hide Listing"}
-                            </button>
-                            <button
-                                type="button"
-                                onclick="removeAdminListing('${escapeInquiryText(item.id)}')"
-                                class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
-                            >
-                                Delete
-                            </button>
-                        </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onclick="inspectAdminListing('${escapeInquiryText(item.id)}')"
+                            class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                            Inspect
+                        </button>
+                        <button
+                            type="button"
+                            onclick="toggleAdminListingVisibility('${escapeInquiryText(item.id)}', ${!isHidden})"
+                            class="px-3.5 py-2 rounded-xl text-white text-xs font-semibold transition-colors cursor-pointer ${
+                                isHidden ? "bg-emerald-600 hover:bg-emerald-700" : "bg-amber-500 hover:bg-amber-600"
+                            }"
+                        >
+                            ${isHidden ? "Restore Listing" : "Hide Listing"}
+                        </button>
+                        <button
+                            type="button"
+                            onclick="removeAdminListing('${escapeInquiryText(item.id)}')"
+                            class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                            Delete
+                        </button>
                     </div>
                 </div>
             `;
@@ -1263,6 +1402,7 @@ function renderAdminTabContent() {
 
         container.innerHTML = filtered.map((u) => {
             const isUserAdmin = u.role === "admin" || adminUIDs.includes(u.id);
+            const isOwnProfile = auth.currentUser && auth.currentUser.uid === u.id;
             return `
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                     <div class="flex items-center gap-3 min-w-0">
@@ -1277,25 +1417,27 @@ function renderAdminTabContent() {
                                 </span>
                             </div>
                             <p class="text-xs text-slate-500 truncate">
-                                ${escapeInquiryText(u.email || "No email")} ${u.studentNumber ? `• Student #: ${escapeInquiryText(u.studentNumber)}` : ""}
+                                ${escapeInquiryText(u.email || u.studentNumber || u.id)}
                             </p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Joined ${formatTimeAgo(extractTimestampMs(u))}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Active ${formatTimeAgo(extractTimestampMs(u))}</p>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button
-                            type="button"
-                            onclick="toggleUserAdminRole('${escapeInquiryText(u.id)}', ${!isUserAdmin})"
-                            class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                                isUserAdmin
-                                    ? "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
-                                    : "border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700"
-                            }"
-                        >
-                            ${isUserAdmin ? "Set as Student" : "Promote to Admin"}
-                        </button>
-                    </div>
+                    ${isOwnProfile ? `
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onclick="toggleUserAdminRole('${escapeInquiryText(u.id)}', ${!isUserAdmin})"
+                                class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                                    isUserAdmin
+                                        ? "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+                                        : "border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700"
+                                }"
+                            >
+                                ${isUserAdmin ? "Set as Student" : "Promote to Admin"}
+                            </button>
+                        </div>
+                    ` : ""}
                 </div>
             `;
         }).join("");
@@ -1344,9 +1486,6 @@ function renderAdminTabContent() {
 }
 
 async function toggleAdminListingVisibility(listingId, nextHiddenState) {
-    const noteInput = document.getElementById(`modNote-${listingId}`);
-    const note = noteInput ? noteInput.value : "";
-
     const confirmed = await showCustomConfirm(
         nextHiddenState ? "Hide Listing" : "Restore Listing",
         nextHiddenState
@@ -1356,7 +1495,7 @@ async function toggleAdminListingVisibility(listingId, nextHiddenState) {
     if (!confirmed) return;
 
     try {
-        await moderateListing(listingId, nextHiddenState, note);
+        await moderateListing(listingId, nextHiddenState);
         showToast(nextHiddenState ? "Listing hidden from public marketplace." : "Listing restored to marketplace.");
         await refreshAdminPanelData();
     } catch (error) {
@@ -1425,13 +1564,18 @@ function openDetailModal(id) {
 
     state.activeItemId = String(id);
     const isDonate = item.type === "DONATE";
+    const isSold = item.isSold === true;
+    const isUnlisted = item.isUnlisted === true;
+    const isOwner = Boolean(auth.currentUser && item.ownerUid && auth.currentUser.uid === item.ownerUid);
 
     const banner = document.getElementById("detailBanner");
     banner.className = `relative h-44 sm:h-52 flex items-center justify-center p-6 bg-gradient-to-br ${item.gradient}`;
 
     document.getElementById("detailIconContainer").innerHTML = `<i data-lucide="${item.icon}" class="w-10 h-10"></i>`;
 
-    const priceBadge = isDonate
+    const priceBadge = isSold
+        ? `<span class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow">${isDonate ? "CLAIMED" : "SOLD"}</span>`
+        : isDonate
         ? `<span class="px-3 py-1 rounded-xl bg-emerald-500 text-white text-xs font-extrabold shadow">FREE / DONATE</span>`
         : `<span class="px-3 py-1 rounded-xl bg-white text-slate-900 text-xs font-extrabold shadow">₱${Number(item.price).toLocaleString()}</span>`;
 
@@ -1451,38 +1595,112 @@ function openDetailModal(id) {
     document.getElementById("detailMeetup").textContent = item.meetup;
     document.getElementById("detailDescription").textContent = item.description;
 
+    const sellerControlsEl = document.getElementById("detailSellerControls");
+    if (sellerControlsEl) {
+        if (isOwner) {
+            sellerControlsEl.classList.remove("hidden");
+            sellerControlsEl.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Seller Listing Controls
+                    </span>
+                    <span class="text-[11px] font-semibold text-indigo-600">
+                        ${isUnlisted ? "Currently Unlisted" : (isSold ? "Marked as Sold" : "Live on Marketplace")}
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onclick="handleToggleListingSold('${escapeInquiryText(item.id)}', ${!isSold})"
+                        class="flex-1 min-w-[130px] py-2 px-3 rounded-xl text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                            isSold ? "bg-emerald-600 hover:bg-emerald-700" : "bg-indigo-600 hover:bg-indigo-700"
+                        }"
+                    >
+                        <i data-lucide="${isSold ? 'rotate-ccw' : 'check-circle-2'}" class="w-3.5 h-3.5"></i>
+                        <span>${isSold ? "Mark as Available" : (isDonate ? "Mark as Claimed" : "Mark as Sold")}</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="handleUnlistListing('${escapeInquiryText(item.id)}', ${!isUnlisted})"
+                        class="py-2 px-3.5 rounded-xl bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-slate-200 hover:border-amber-300 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                        <i data-lucide="${isUnlisted ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+                        <span>${isUnlisted ? "Relist Item" : "Unlist Item"}</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="handleOwnerDeleteListing('${escapeInquiryText(item.id)}')"
+                        class="py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Delete</span>
+                    </button>
+                </div>
+            `;
+        } else {
+            sellerControlsEl.classList.add("hidden");
+            sellerControlsEl.innerHTML = "";
+        }
+    }
+
     updateDetailSaveButton(item);
 
-    document.getElementById("chatSectionTitle").textContent = isDonate
+    document.getElementById("chatSectionTitle").textContent = isSold
+        ? (isDonate ? "This item has been claimed" : "This item has been sold")
+        : isDonate
         ? "Claim Donation & Arrange Campus Pickup"
         : "Send Inquiry & Arrange Campus Meetup";
 
+    const chatInput = document.getElementById("chatInput");
     const submitBtn = document.getElementById("chatSubmitBtn");
-    submitBtn.className = isDonate
-        ? "px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
-        : "px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer";
+    const quickContainer = document.getElementById("quickRepliesContainer");
 
-    const quickReplies = isDonate
-        ? [
-            `Hi ${item.seller.split(" ")[0]}! Can I claim this?`,
-            `Free to pick up at ${item.meetup} today?`,
-            `Thank you for sharing this!`
-          ]
-        : [
-            `Is this still available?`,
-            `Can we meet at ${item.meetup} today?`,
-            `Can you do ₱${Math.max(50, Number(item.price) - 30)} student price?`
-          ];
+    if (isSold && !isOwner) {
+        if (chatInput) {
+            chatInput.disabled = true;
+            chatInput.placeholder = isDonate ? "This donation has already been claimed." : "This item has already been sold.";
+        }
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.className = "px-4 py-2.5 rounded-xl bg-slate-300 text-slate-500 font-semibold text-sm flex items-center gap-1.5 shrink-0 cursor-not-allowed";
+        }
+        if (quickContainer) quickContainer.innerHTML = "";
+    } else {
+        if (chatInput) {
+            chatInput.disabled = false;
+            chatInput.placeholder = "Ask about availability or propose a meetup time...";
+        }
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.className = isDonate
+                ? "px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                : "px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer";
+        }
 
-    document.getElementById("quickRepliesContainer").innerHTML = quickReplies.map((text) => `
-        <button 
-            type="button" 
-            onclick="sendQuickReply('${text.replace(/'/g, "\\'")}')"
-            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 text-[11px] font-medium text-slate-600 transition-colors cursor-pointer"
-        >
-            ${escapeInquiryText(text)}
-        </button>
-    `).join("");
+        const quickReplies = isDonate
+            ? [
+                `Hi ${item.seller.split(" ")[0]}! Can I claim this?`,
+                `Free to pick up at ${item.meetup} today?`,
+                `Thank you for sharing this!`
+              ]
+            : [
+                `Is this still available?`,
+                `Can we meet at ${item.meetup} today?`,
+                `Can you do ₱${Math.max(50, Number(item.price) - 30)} student price?`
+              ];
+
+        if (quickContainer) {
+            quickContainer.innerHTML = quickReplies.map((text) => `
+                <button 
+                    type="button" 
+                    onclick="sendQuickReply('${text.replace(/'/g, "\\'")}')"
+                    class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 text-[11px] font-medium text-slate-600 transition-colors cursor-pointer"
+                >
+                    ${escapeInquiryText(text)}
+                </button>
+            `).join("");
+        }
+    }
 
     renderChatMessages(item);
 
@@ -1744,6 +1962,7 @@ Object.assign(window, {
     handleSearch,
     clearSearch,
     toggleSavedFilter,
+    toggleMyListingsFilter,
     handleSort,
     resetAllFilters,
     toggleSaveItem,
@@ -1752,6 +1971,9 @@ Object.assign(window, {
     closePostModal,
     togglePriceInput,
     handlePostSubmit,
+    handleToggleListingSold,
+    handleUnlistListing,
+    handleOwnerDeleteListing,
     openSellerInquiriesModal,
     closeSellerInquiriesModal,
     openBuyerInquiriesModal,
