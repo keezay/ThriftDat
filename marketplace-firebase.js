@@ -30,7 +30,7 @@ export function getCurrentUser() {
 
 // Check if the logged-in student is an authorized admin
 export async function checkUserIsAdmin(user) {
-    if (!user) return false;
+    if (!user) raeturn false;
     if (adminUIDs.includes(user.uid)) return true;
 
     try {
@@ -153,6 +153,32 @@ export async function updateInquiryStatus(inquiryId, newStatus) {
     return await updateDoc(doc(db, "inquiries", inquiryId), {
         status: newStatus,
         updatedAt: serverTimestamp()
+    });
+}
+
+// Seller marks their listing as Sold or Available (matches your owner update rule)
+export async function markListingSold(listingId, isSold = true) {
+    const user = await getCurrentUser();
+    if (!user) {
+        throw new Error("Please log in before updating your listing.");
+    }
+
+    return await updateDoc(doc(db, "listings", listingId), {
+        isSold: Boolean(isSold),
+        soldAt: isSold ? serverTimestamp() : null
+    });
+}
+
+// Seller unlists or relists their item from the public marketplace (matches your owner update rule)
+export async function unlistListing(listingId, isUnlisted = true) {
+    const user = await getCurrentUser();
+    if (!user) {
+        throw new Error("Please log in before unlisting your item.");
+    }
+
+    return await updateDoc(doc(db, "listings", listingId), {
+        isUnlisted: Boolean(isUnlisted),
+        unlistedAt: isUnlisted ? serverTimestamp() : null
     });
 }
 
