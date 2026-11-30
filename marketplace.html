@@ -92,6 +92,17 @@
 
                     <button 
                         type="button"
+                        onclick="toggleMyListingsFilter()" 
+                        id="myListingsFilterBtn"
+                        title="Manage Your Posted Listings (Sold / Unlisted)"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                    >
+                        <i data-lucide="tag" class="w-4 h-4 text-indigo-600"></i>
+                        <span class="hidden lg:inline">My Listings</span>
+                    </button>
+
+                    <button 
+                        type="button"
                         onclick="openSellerInquiriesModal()" 
                         title="Inquiries received on your listings"
                         class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
@@ -752,6 +763,9 @@
                         Description goes here.
                     </p>
                 </div>
+
+                <!-- Seller Listing Management Controls (Visible only to listing owner) -->
+                <div id="detailSellerControls" class="hidden mt-4 p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200"></div>
 
                 <div class="mt-6 pt-5 border-t border-slate-200">
                     <div class="flex items-center justify-between mb-3">
