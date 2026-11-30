@@ -59,8 +59,8 @@
                     </div>
                 </a>
 
-                <!-- Desktop & Tablet Search Bar -->
-                <div id="desktopSearchContainer" class="hidden md:flex items-center flex-1 max-w-[175px] lg:max-w-[230px] mx-2 lg:mx-3 transition-all duration-300 ease-out">
+                <!-- Flexible Expand-on-Click Desktop & Tablet Search Bar -->
+                <div id="desktopSearchContainer" style="max-width: 170px;" class="hidden md:flex items-center flex-1 mx-2 search-bar-collapsible">
                     <div class="relative w-full">
                         <i data-lucide="search" id="desktopSearchIcon" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200"></i>
                         <input 
@@ -88,7 +88,7 @@
                         class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                     >
                         <i data-lucide="bookmark" class="w-4 h-4"></i>
-                        <span data-nav-label class="hidden lg:inline">Saved</span>
+                        <span data-nav-label data-default-display="lg:inline" class="hidden lg:inline">Saved</span>
                         <span id="savedCountBadge" class="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-100 text-slate-700">0</span>
                     </button>
 
@@ -100,7 +100,7 @@
                         class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                     >
                         <i data-lucide="tag" class="w-4 h-4 text-indigo-600"></i>
-                        <span data-nav-label class="hidden lg:inline">My Listings</span>
+                        <span data-nav-label data-default-display="lg:inline" class="hidden lg:inline">My Listings</span>
                     </button>
 
                     <button 
@@ -110,7 +110,7 @@
                         class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                     >
                         <i data-lucide="messages-square" class="w-4 h-4 text-blue-600"></i>
-                        <span data-nav-label class="hidden md:inline">My Inquiries</span>
+                        <span data-nav-label data-default-display="md:inline" class="hidden md:inline">My Inquiries</span>
                     </button>
 
                     <button 
@@ -120,7 +120,7 @@
                         class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-all flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                     >
                         <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
-                        <span data-nav-label class="hidden md:inline">Sent Inquiries</span>
+                        <span data-nav-label data-default-display="md:inline" class="hidden md:inline">Sent Inquiries</span>
                     </button>
 
                     <!-- Admin Panel Button -->
@@ -128,10 +128,11 @@
                         type="button"
                         id="adminPanelBtn"
                         onclick="openAdminPanel()"
+                        title="Admin Panel"
                         class="hidden items-center gap-1.5 p-2.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 transition-colors text-sm font-semibold cursor-pointer"
                     >
                         <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Admin Panel</span>
+                        <span data-nav-label data-default-display="sm:inline" class="hidden sm:inline">Admin Panel</span>
                     </button>
 
                     <button 
@@ -151,7 +152,7 @@
                         class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                         <i data-lucide="user-check" class="w-4 h-4 text-blue-600"></i>
-                        <span id="marketplaceAuthLabel" class="hidden xl:inline">Log Out</span>
+                        <span id="marketplaceAuthLabel" data-nav-label data-default-display="xl:inline" class="hidden xl:inline">Log Out</span>
                     </button>
                 </div>
             </div>
