@@ -592,6 +592,8 @@ function renderMarketplace() {
         filtered.sort((a, b) => (a.type === "DONATE" ? -1 : 1) - (b.type === "DONATE" ? -1 : 1));
     } else {
         filtered.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    }
+
     if (state.onlyMyListings) {
         heading.textContent = "My Posted Listings";
     } else if (state.onlySaved) {
